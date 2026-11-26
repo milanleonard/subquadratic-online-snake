@@ -1,0 +1,73 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.86]
+  % Exterior frame shaded in amberbg to match U_0 = (Z^2 \ Omega_0) being 8-connected
+  \filldraw[fill=amberbg!70, draw=amberborder, line width=1.0pt, rounded corners=8pt]
+    (0,0) rectangle (7.4, 4.4);
+  % Free interior Omega_0
+  \filldraw[fill=gray!4, draw=amberborder!80, line width=0.65pt, rounded corners=5pt]
+    (0.32,0.32) rectangle (7.08, 4.08);
+  % Interior part of U_0 connected to exterior frame via narrow bridge strip on left
+  \fill[amberbg] (0.30, 2.08) rectangle (2.35, 2.32);
+  \draw[amberborder!80, line width=0.6pt] (0.32, 2.08) -- (2.30, 2.08) (0.32, 2.32) -- (2.30, 2.32);
+  \filldraw[fill=amberbg, draw=amberborder, line width=0.85pt, rounded corners=4pt]
+    (2.3, 1.68) rectangle (5.1, 2.72);
+  \node[font=\scriptsize\bfseries, text=amberborder] at (3.7, 2.20) {$U_0$ ($8$-connected)};
+  \node[font=\tiny\bfseries, text=amberborder] at (6.30, 0.16) {$U_0$ (ext.)};
+
+  % 4 Cyclic Quadrants I_1, I_2, I_3, I_4 separated by dividers D_0
+  \draw[densely dashed, black!45, line width=0.7pt]
+    (2.3, 2.72) -- (0.52, 4.08)
+    (5.1, 2.72) -- (6.88, 4.08)
+    (2.3, 1.68) -- (0.52, 0.32)
+    (5.1, 1.68) -- (6.88, 0.32);
+
+  \node[font=\scriptsize\bfseries, text=slateborder] at (3.7, 3.86) {$\mathcal{I}_2$ (intermediate)};
+  \node[font=\scriptsize\bfseries, text=slateborder] at (3.7, 0.52) {$\mathcal{I}_4$ (intermediate)};
+  \node[font=\scriptsize\bfseries, text=slateborder] at (0.85, 2.86) {$\mathcal{I}_1$};
+  \node[font=\scriptsize\bfseries, text=slateborder] at (6.55, 2.86) {$\mathcal{I}_3$};
+
+  % Thin radial raid spikes of U_{k-1} connecting U_0 to each hit pure s x s square Q
+  \foreach \qx/\qy/\by in {
+    2.25/3.22/2.72, 3.25/3.46/2.72, 4.30/3.22/2.72, 5.25/3.48/2.72,
+    2.35/1.02/1.68, 3.65/0.98/1.68, 4.95/1.05/1.68
+  } {
+    \draw[amberborder!80, line width=1.1pt] (\qx, \by) -- (\qx, \qy);
+    \draw[fill=bluebg!45, draw=blueborder!65, densely dotted, line width=0.55pt]
+      (\qx-0.25, \qy-0.25) rectangle (\qx+0.25, \qy+0.25);
+    \filldraw[fill=bluebg, draw=blueborder, line width=0.65pt]
+      (\qx-0.09, \qy-0.09) rectangle (\qx+0.09, \qy+0.09);
+  }
+
+  % Launch in I_1, target apple in opposite quadrant I_3
+  \fill[orange!85!black] (1.72, 2.48) circle (0.10);
+  \node[font=\tiny\bfseries, text=orange!80!black, anchor=east] at (1.60, 2.52) {launch};
+  \fill[crimson] (5.75, 2.20) circle (0.11);
+  \node[font=\tiny\bfseries, text=crimson, anchor=west] at (5.90, 2.20) {$a_k$};
+
+  % Forced CCW or CW raid detouring around the spikes to visit all active squares in I_2 (or I_4)
+  \draw[->, greenborder, line width=1.3pt, smooth]
+    plot coordinates {(1.72,2.48) (2.25,3.22) (2.75,2.85) (3.25,3.46) (3.80,2.85) (4.30,3.22) (4.78,2.85) (5.25,3.48) (5.75,2.20)};
+  \draw[->, greenborder!75, line width=1.0pt, densely dashed, smooth]
+    plot coordinates {(1.72,2.48) (1.92,1.52) (2.35,1.02) (3.00,1.52) (3.65,0.98) (4.30,1.52) (4.95,1.05) (5.75,2.20)};
+
+  % Legend / callout on right (crisp \scriptsize)
+  \begin{scope}[xshift=7.70cm, yshift=0.20cm]
+    \draw[rounded corners=4pt, draw=black!22, fill=gray!3] (0,0) rectangle (6.10, 4.00);
+    \node[font=\scriptsize\bfseries, anchor=west] at (0.24, 3.65) {Elementary $L_1$ Square Packing};
+    \filldraw[fill=bluebg, draw=blueborder, line width=0.6pt] (0.42, 2.92) rectangle (0.67, 3.17);
+    \draw[draw=blueborder!65, densely dotted] (0.29, 2.79) rectangle (0.80, 3.30);
+    \node[font=\scriptsize, anchor=west, align=left] at (0.95, 3.04) {Active $s{\times}s$ square $Q$ hit by\\$U_{k-1}$; disjoint $3Q$ ($d_1{\ge}s{+}1$)};
+
+    \node[font=\scriptsize, anchor=west, align=left] at (0.24, 1.38)
+      {$\bullet$ Every quadrant gets $\ge 2N^{1/3}$\\
+       \phantom{$\bullet$ }unburied active squares\\
+       $\bullet$ Opposite-quadrant raid visits\\
+       \phantom{$\bullet$ }all of $\mathcal{I}_2$ (CCW) or $\mathcal{I}_4$ (CW)\\
+       $\bullet$ $|\gamma_k| \ge (m_0{-}1)(s{+}1) = \Omega(N^{2/3})$};
+  \end{scope}
+\end{tikzpicture}
+\caption{\textbf{Elementary Proof of Conditional $\Omega(N^{5/3})$ (Theorem~\ref{thm:lb53}).}
+With $U_0 = \mathbb{Z}^2 \setminus \Omega_0$ ($8$-connected, containing the exterior) and $\Omega_0$ partitioned into four cyclic quadrants $\mathcal{I}_1,\dots,\mathcal{I}_4$, the first $K_1 = \Theta(N^{1/3})$ raids grow $U_{k-1}$ into $\ge 2N^{1/3}$ unburied, pairwise well-separated pure $s\times s$ squares ($s = \Theta(N^{1/3})$) in every quadrant. Whenever a subsequent apple $a_k$ spawns in the opposite quadrant, \emph{either} CCW or CW boundary-following must traverse an entire intermediate quadrant and visit all $\ge 2N^{1/3}$ active squares at pairwise $L_1$-distance $\ge s+1$, costing $\Omega(N^{2/3})$ moves per raid.}
+\label{fig:lower_bound}
+\end{figure}

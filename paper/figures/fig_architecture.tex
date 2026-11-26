@@ -1,0 +1,220 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  blk/.style={draw=black!22, line width=0.35pt},
+  outerblk/.style={fill=slatebg, draw=slateborder, line width=0.5pt},
+  coreblk/.style={fill=amberbg, draw=amberborder, line width=0.6pt},
+  ublk/.style={fill=bluebg, draw=blueborder, line width=0.5pt},
+  sblk/.style={fill=greenbg, draw=greenborder, line width=0.6pt},
+  hangblk/.style={fill=greenbg!60!white, draw=greenborder, line width=0.6pt, densely dashed}
+]
+
+% ==================== ROW 1, LEFT: PANEL (a) T_master ====================
+\begin{scope}[xshift=0cm, yshift=4.45cm, scale=0.56]
+  \node[font=\small\bfseries, anchor=south] at (5.5, 11.25) {(a) Fixed-Master Tree $T_{\mathrm{master}}$};
+
+  % Base 11x11 block grid
+  \foreach \x in {0,...,10} {
+    \foreach \y in {0,...,10} {
+      \filldraw[fill=gray!4, blk] (\x,\y) rectangle (\x+1,\y+1);
+    }
+  }
+
+  % Outer ring Gamma_outer
+  \foreach \x in {0,...,10} {
+    \filldraw[outerblk] (\x,0) rectangle (\x+1,1);
+    \filldraw[outerblk] (\x,10) rectangle (\x+1,11);
+  }
+  \foreach \y in {1,...,9} {
+    \filldraw[outerblk] (0,\y) rectangle (1,\y+1);
+    \filldraw[outerblk] (10,\y) rectangle (11,\y+1);
+  }
+
+  % H-shaped (double-T-capped) core T_core (margin=3: c_spine=3, c_tip=7, y0=5, caps y=3..7)
+  \foreach \x in {3,...,7} {
+    \filldraw[coreblk] (\x,5) rectangle (\x+1,6);
+  }
+  \foreach \y in {3,...,7} {
+    \filldraw[coreblk] (3,\y) rectangle (4,\y+1);
+    \filldraw[coreblk] (7,\y) rectangle (8,\y+1);
+  }
+
+  % Straight vertical ribs (top & bottom)
+  \foreach \x in {3,...,7} {
+    \draw[->, slateborder!85, line width=0.75pt] (\x+0.5, 10.25) -- (\x+0.5, 8.15);
+    \draw[->, slateborder!85, line width=0.75pt] (\x+0.5, 0.75) -- (\x+0.5, 2.85);
+  }
+  \foreach \x in {4,5,6} {
+    \draw[->, slateborder!85, line width=0.75pt] (\x+0.5, 8.15) -- (\x+0.5, 6.15);
+    \draw[->, slateborder!85, line width=0.75pt] (\x+0.5, 2.85) -- (\x+0.5, 4.85);
+  }
+  % Horizontal ribs hitting T_core (left & right)
+  \foreach \y in {3,...,7} {
+    \draw[->, slateborder!85, line width=0.75pt] (0.75, \y+0.5) -- (2.85, \y+0.5);
+    \draw[->, slateborder!85, line width=0.75pt] (10.25, \y+0.5) -- (8.15, \y+0.5);
+  }
+  % Faint horizontal corner ribs (hitting vertical ribs at c_spine/c_tip)
+  \foreach \y in {1,2,8,9} {
+    \draw[->, slateborder!45, line width=0.55pt] (0.80, \y+0.5) -- (2.80, \y+0.5);
+    \draw[->, slateborder!45, line width=0.55pt] (10.20, \y+0.5) -- (8.20, \y+0.5);
+  }
+
+  % Corner margin box (top-left)
+  \draw[densely dotted, black!60, line width=0.65pt] (1,8) rectangle (3,10);
+  \node[font=\scriptsize, text=black!75, fill=gray!4, inner sep=1pt] at (2,9) {$\mu{\times}\mu$};
+
+  % Unique bridge edge e_bridge between (2,5) and (3,5)
+  \draw[crimson, line width=2.1pt] (2.5, 5.5) -- (3.5, 5.5);
+  \fill[crimson] (2.5,5.5) circle (0.14) (3.5,5.5) circle (0.14);
+
+  % Outer CCW direction arrow + crisp masked labels
+  \draw[->, slateborder, line width=1.1pt] (8.2, 10.5) -- (2.8, 10.5);
+  \node[font=\scriptsize\bfseries, text=slateborder, fill=slatebg, inner sep=1.2pt] at (5.5, 10.5) {$\Gamma_{\mathrm{outer}}$};
+  \node[font=\scriptsize\bfseries, text=amberborder, fill=amberbg, inner sep=1.2pt] at (5.5, 5.5) {$T_{\mathrm{core}}$};
+  \draw[crimson, line width=0.55pt] (2.95, 5.58) -- (2.45, 6.08);
+  \node[font=\tiny\bfseries, text=crimson, fill=white, inner sep=0.8pt] at (1.92, 6.08) {$e_{\mathrm{bridge}}$};
+\end{scope}
+
+% ==================== ROW 1, RIGHT: PANEL (b) Valley-Hanging Tree-Raid S_k ====================
+\begin{scope}[xshift=7.8cm, yshift=4.45cm, scale=0.56]
+  \node[font=\small\bfseries, anchor=south] at (5.5, 11.25) {(b) Valley-Hanging Tree-Raid $S_k$};
+
+  % Base 11x11 grid (top half of board near T_core)
+  \foreach \x in {0,...,10} {
+    \foreach \y in {0,...,10} {
+      \filldraw[fill=gray!4, blk] (\x,\y) rectangle (\x+1,\y+1);
+    }
+  }
+  % Outer top row Gamma_outer
+  \foreach \x in {0,...,10} {
+    \filldraw[outerblk] (\x,10) rectangle (\x+1,11);
+  }
+  % T_core bar along y=0
+  \foreach \x in {0,...,10} {
+    \filldraw[coreblk] (\x,0) rectangle (\x+1,1);
+  }
+  \node[font=\scriptsize\bfseries, text=amberborder, fill=amberbg, inner sep=1.2pt] at (5.5, 0.5) {$T_{\mathrm{core}}$};
+  \node[font=\scriptsize\bfseries, text=slateborder, fill=slatebg, inner sep=1.2pt] at (5.5, 10.5) {$\Gamma_{\mathrm{outer}}$};
+
+  % Previous occupied raids U_{k-1} forming two spikes with a 1-wide valley at x=5
+  \foreach \x in {1,...,9} {
+    \filldraw[ublk] (\x,1) rectangle (\x+1,2);
+  }
+  \foreach \y in {2,...,6} {
+    \filldraw[ublk] (4,\y) rectangle (5,\y+1);
+  }
+  \foreach \y in {2,...,5} {
+    \filldraw[ublk] (6,\y) rectangle (7,\y+1);
+  }
+  \filldraw[ublk] (7,2) rectangle (8,3);
+
+  % Launch block b_L at (9,2)
+  \filldraw[fill=orange!20, draw=orange!80!black, line width=0.9pt] (9,2) rectangle (10,3);
+
+  % Raid tree S_k path walking CCW (westward) over spikes + spur to a_k
+  \foreach \x/\y in {8/2, 8/3, 7/3, 7/4, 7/5, 7/6, 6/6, 5/6, 5/7, 4/7, 3/7, 3/6, 3/5, 3/4, 3/3, 3/2, 2/2, 2/3, 2/4, 2/5, 2/6, 2/7, 2/8} {
+    \filldraw[sblk] (\x,\y) rectangle (\x+1,\y+1);
+  }
+  % Hanging 1-wide valley branch at x=5, y=2..5 (degree-1 branch of S_k)
+  \foreach \y in {2,...,5} {
+    \filldraw[hangblk] (5,\y) rectangle (6,\y+1);
+  }
+
+  % Tree edges of S_k drawn BEFORE b_L label and apple a_k so nothing strikes through them
+  \draw[greenborder, line width=1.4pt]
+    (9.05,2.5) -- (8.5,2.5) -- (8.5,3.5) -- (7.5,3.5) -- (7.5,6.5) -- (5.5,6.5) --
+    (5.5,7.5) -- (3.5,7.5) -- (3.5,2.5) -- (2.5,2.5) -- (2.5,8.20);
+  \draw[greenborder, line width=1.4pt, densely dotted]
+    (5.5,6.5) -- (5.5,2.5);
+
+  % Labels and apple drawn on top
+  \node[font=\scriptsize\bfseries, text=orange!75!black, fill=orange!20, inner sep=0.8pt] at (9.52, 2.5) {$b_{\mathrm{L}}$};
+  \fill[crimson] (2.5, 8.5) circle (0.34);
+  \node[font=\tiny\bfseries, text=white] at (2.5, 8.5) {$a_k$};
+  \node[font=\scriptsize\bfseries, text=blueborder, fill=bluebg, inner sep=1pt] at (3.2, 1.5) {$U_{k-1}$};
+
+  \draw[<-, black!75, line width=0.7pt] (5.68, 4.35) -- (7.85, 7.65);
+  \node[font=\scriptsize, align=center, fill=white, draw=black!22, rounded corners=2pt, inner sep=2pt]
+    at (8.55, 8.55) {1-wide valley\\hung in $S_k$};
+  \node[font=\scriptsize\bfseries, text=greenborder, fill=white, inner sep=1pt] at (1.1, 5.5) {spur};
+\end{scope}
+
+% ==================== ROW 2, LEFT: PANEL (c) Branched 2x2 Block Tour ====================
+\begin{scope}[xshift=0cm, yshift=0cm]
+  \draw[rounded corners=4pt, draw=black!20, fill=gray!3] (0,0) rectangle (6.45, 3.80);
+  \node[font=\scriptsize\bfseries] at (3.225, 3.48) {(c) Exact $4|V(S_k)|{+}1$ Branched Block Tour};
+
+  % Blocks: b_L, b_1, b_2 horizontally, plus degree-1 hanging valley branch b_3 below b_2
+  \foreach \bx/\by/\col/\lbl in {
+    0.55/1.95/orange!15/$b_{\mathrm{L}}$,
+    2.10/1.95/greenbg/$b_1$,
+    3.65/1.95/greenbg/$b_2$,
+    3.65/0.62/greenbg!60!white/$b_3$
+  } {
+    \filldraw[fill=\col, draw=black!50, line width=0.55pt] (\bx, \by) rectangle (\bx+1.06, \by+1.06);
+    \draw[black!22, line width=0.35pt] (\bx+0.53, \by) -- (\bx+0.53, \by+1.06) (\bx, \by+0.53) -- (\bx+1.06, \by+0.53);
+  }
+  \node[font=\scriptsize, text=black!85] at (1.08, 1.66) {$b_{\mathrm{L}}$};
+  \node[font=\scriptsize, text=black!85] at (2.63, 1.66) {$b_1$};
+  \node[font=\scriptsize, text=black!85, anchor=west] at (4.82, 2.48) {$b_2$};
+  \node[font=\scriptsize, text=black!85, anchor=west] at (4.82, 1.15) {$b_3$ (hung)};
+
+  % Open tree edges between blocks
+  \draw[greenborder, line width=1.6pt, opacity=0.45]
+    (1.61, 2.48) -- (2.10, 2.48)
+    (3.16, 2.48) -- (3.65, 2.48)
+    (4.18, 1.95) -- (4.18, 1.68);
+
+  % Cell-level tour leaving b_L, wrapping b_1, b_2, descending into b_3 and returning cleanly to b_L
+  \draw[->, crimson, line width=1.2pt, rounded corners=1.8pt]
+    (1.34, 2.74) -- (4.44, 2.74) -- (4.44, 0.88) -- (3.92, 0.88) -- (3.92, 2.22) -- (1.34, 2.22);
+  \fill[crimson] (1.34, 2.74) circle (0.065);
+  \node[font=\tiny\bfseries, text=crimson] at (1.85, 2.94) {out};
+  \node[font=\tiny\bfseries, text=crimson] at (1.85, 2.02) {back};
+
+  \node[font=\scriptsize, text=black!75, align=center] at (2.02, 0.92)
+    {Degree-$1$ branch $b_3$\\needs no return column};
+\end{scope}
+
+% ==================== ROW 2, RIGHT: PANEL (d) Live-Body Shielding Timeline ====================
+\begin{scope}[xshift=6.80cm, yshift=0cm]
+  \draw[rounded corners=4pt, draw=black!20, fill=gray!3] (0,0) rectangle (7.45, 3.80);
+  \node[font=\footnotesize\bfseries, anchor=west] at (0.22, 3.48) {(d) Live-Body Shielding ($M_{\mathrm{epoch}} < 0.90\,\ell_0$)};
+
+  % Body-age timeline axis: Head (age 0) on left -> Tail (age ell_0) on right
+  \draw[->, black!70, line width=0.7pt] (0.32, 2.78) -- (7.12, 2.78);
+  \node[font=\tiny\bfseries, text=black!80, anchor=south] at (0.68, 2.82) {Head ($0$)};
+  \node[font=\tiny\bfseries, text=crimson, anchor=south] at (4.42, 2.82) {$0.90\,\ell_0$ cap};
+  \node[font=\tiny\bfseries, text=black!80, anchor=south] at (6.72, 2.82) {Tail ($\ell_0$)};
+
+  % Age bars
+  \filldraw[fill=crimson!18, draw=crimson, line width=0.65pt] (0.32, 1.98) rectangle (1.10, 2.66);
+  \filldraw[fill=greenbg, draw=greenborder, line width=0.65pt] (1.10, 1.98) rectangle (4.05, 2.66);
+  \filldraw[fill=bluebg, draw=blueborder, line width=0.65pt] (4.05, 1.98) rectangle (7.05, 2.66);
+
+  \node[font=\scriptsize\bfseries, text=crimson] at (0.71, 2.32) {$S_k$};
+  \node[font=\scriptsize\bfseries, text=greenborder] at (2.575, 2.32) {Prior $S_{k-1}{\dots}S_1$};
+  \node[font=\scriptsize, text=blueborder] at (5.55, 2.32) {Body on $C_{\mathrm{out}}$};
+
+  % Vertical dashed cutoff at 0.90 ell_0
+  \draw[crimson, densely dashed, line width=0.95pt] (4.42, 1.82) -- (4.42, 2.82);
+
+  % Bracket showing every cell of S_1..S_{k-1} is strictly younger than tail age ell_0
+  \draw[<->, greenborder, line width=0.7pt] (0.32, 1.60) -- (4.05, 1.60);
+  \node[font=\scriptsize, text=greenborder, fill=gray!3, inner sep=1.5pt] at (2.185, 1.60)
+    {$M_{\mathrm{epoch}} < 0.90\,\ell_0$};
+
+  \node[font=\scriptsize, text=black!82, align=left, anchor=west] at (0.28, 0.78)
+    {$\bullet$ Prior $S_1{\dots}S_{k-1}$ have age $< \ell_0$ $\implies$ \textbf{0 free cells}\\
+     $\bullet$ Free in $U_k$: only $T_{\mathrm{core}}$ + return of $S_k$ ($O(k\sqrt{N})$)};
+\end{scope}
+
+\end{tikzpicture}
+\caption{\textbf{Fixed-Master Zero-Sweep Tree-Raid Architecture ($R=1$).}
+(a)~The static spanning tree $T_{\mathrm{master}}$ on $G_{\mathrm{blocks}}$ combines the outer CCW perimeter $\Gamma_{\mathrm{outer}}$, straight perpendicular ribs (including corner ribs), and an interior H-shaped (double-T-capped) core $T_{\mathrm{core}}$ attached by one bridge edge $e_{\mathrm{bridge}}$.
+(b)~During an epoch, Raid $S_k$ launches CCW from $b_{\mathrm{L}}$, wall-follows $U_{k-1}$, skips across $1$-wide valleys while hanging them as degree-$1$ branches (dashed) so no unvisited blocks enter $U_k$, and shoots a spur to apple $a_k$.
+(c)~Enabling the $|V(S_k)|$ edges of a branched block tree yields a collision-free $4|V(S_k)|+1$-step tour on $2\times 2$ blocks returning to $b_{\mathrm{L}}$; a hung $1$-wide valley branch $b_3$ needs no return column.
+(d)~Because $M_{\mathrm{epoch}} < 0.90\,\ell_0$, every cell of prior raids $S_1,\dots,S_{k-1}$ has body age $< \ell_0$ (\emph{Live-Body Shielding}), leaving zero free cells in prior raids and keeping the free target inside $U_k$ linear ($O(k\sqrt{N})$).}
+\label{fig:architecture}
+\end{figure}

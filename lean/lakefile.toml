@@ -1,0 +1,6 @@
+name = "SnakeProof"
+version = "0.1.0"
+defaultTargets = ["SnakeProof"]
+
+[[lean_lib]]
+name = "SnakeProof"

@@ -1,0 +1,94 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[>=Stealth]
+
+% ==================== PANEL (a): Annulus Menger-Cut Obstruction ====================
+\begin{scope}[xshift=0cm]
+  \node[font=\footnotesize\bfseries, anchor=south] at (3.05, 4.65) {(a) Annulus Menger-Cut (Thm.~\ref{thm:annulus})};
+
+  % Outer boundary T_outer (rounded rectangle)
+  \filldraw[fill=slatebg, draw=slateborder, line width=1.0pt, rounded corners=10pt]
+    (0.10, 0.15) rectangle (6.00, 4.42);
+  % Inner raidable annulus A
+  \filldraw[fill=white, draw=slateborder!70, line width=0.6pt, rounded corners=6pt]
+    (0.56, 0.60) rectangle (5.54, 3.96);
+
+  % Softly tint separated components C' (top, around A_2) and C'' (bottom, around A_4)
+  \fill[bluebg!45] (0.58, 2.50) rectangle (5.52, 3.94);
+  \fill[greenbg!40] (0.58, 0.62) rectangle (5.52, 2.50);
+  \draw[slateborder!70, line width=0.6pt, rounded corners=6pt] (0.56, 0.60) rectangle (5.54, 3.96);
+
+  % 4 Radial arc dividers cleanly inside A
+  \draw[densely dotted, black!45, line width=0.6pt]
+    (2.12, 2.75) -- (0.98, 3.96)
+    (3.98, 2.75) -- (5.12, 3.96)
+    (2.12, 1.95) -- (0.98, 0.60)
+    (3.98, 1.95) -- (5.12, 0.60);
+
+  % Inner core T_core
+  \filldraw[fill=amberbg, draw=amberborder, line width=1.0pt, rounded corners=4pt]
+    (2.12, 1.95) rectangle (3.98, 2.75);
+  \node[font=\scriptsize\bfseries, text=amberborder] at (3.05, 2.35) {$T_{\mathrm{core}}$};
+  \node[font=\scriptsize\bfseries, text=slateborder] at (3.05, 4.19) {$T_{\mathrm{outer}}$};
+
+  \node[font=\scriptsize, text=black!70] at (1.12, 1.72) {$\mathcal{A}_1$};
+  \node[font=\scriptsize, text=blueborder] at (3.05, 3.55) {$\mathcal{A}_2 \subseteq \mathcal{C}'$};
+  \node[font=\scriptsize, text=black!70] at (4.98, 1.72) {$\mathcal{A}_3$};
+  \node[font=\scriptsize, text=greenborder] at (3.05, 1.56) {$\mathcal{A}_4 \subseteq \mathcal{C}''$};
+
+  % Cut 1 in A_1 (left): persistent occupied spike from T_core almost to T_outer (gap d_1 <= h)
+  \draw[blueborder, line width=2.0pt] (2.12, 2.50) -- (1.16, 2.50);
+  \fill[crimson] (1.16, 2.50) circle (0.09);
+  \draw[crimson, line width=1.2pt, densely dashed] (1.16, 2.50) -- (0.56, 2.50);
+  \node[font=\tiny\bfseries, text=crimson, anchor=south] at (1.36, 2.62) {$d_1{\le}h$};
+
+  % Cut 2 in OPPOSITE arc A_3 (right): persistent occupied spike from T_core almost to T_outer (gap d_2 <= h)
+  \draw[blueborder, line width=2.0pt] (3.98, 2.50) -- (4.94, 2.50);
+  \fill[crimson] (4.94, 2.50) circle (0.09);
+  \draw[crimson, line width=1.2pt, densely dashed] (4.94, 2.50) -- (5.54, 2.50);
+  \node[font=\tiny\bfseries, text=crimson, anchor=south] at (5.08, 2.62) {$d_2{\le}h$};
+
+  % Green crossing arrow routed strictly THROUGH the narrow red dashed gap d_1 <= h (not across blue cut!)
+  \draw[<->, greenborder, line width=0.95pt]
+    (0.84, 3.16) .. controls (0.80, 2.68) and (0.80, 2.32) .. (0.84, 1.84);
+
+  \node[font=\tiny, text=black!85, fill=white, draw=black!18, rounded corners=2pt, inner sep=1.8pt, align=center]
+    at (3.05, 0.98) {Combined Menger capacity $< 2h$\\separates $\mathcal{C}'$ from $\mathcal{C}''$};
+\end{scope}
+
+% ==================== PANEL (b): Multi-Pass K_{3,3} Obstruction ====================
+\begin{scope}[xshift=7.30cm]
+  \node[font=\footnotesize\bfseries, anchor=south] at (3.05, 4.65) {(b) Multi-Pass $K_{3,3}$ Minor (Prop.~\ref{prop:k33})};
+
+  % Subtle container
+  \draw[rounded corners=8pt, draw=black!22, fill=gray!3] (0.10, 0.15) rectangle (6.00, 4.42);
+
+  % Top row: 3 disjoint cyclic pass segments Pi_1, Pi_2, Pi_3 drawn as rounded pass tracks
+  \foreach \i/\x in {1/1.15, 2/3.05, 3/4.95} {
+    \node[rounded corners=6pt, fill=bluebg, draw=blueborder, line width=0.95pt, minimum width=1.18cm, minimum height=0.52cm, font=\scriptsize\bfseries, text=blueborder]
+      (P\i) at (\x, 3.74) {Pass $\Pi_{\i}$};
+  }
+  % Bottom row: 3 pocket-free residual sub-arenas Omega'_1, Omega'_2, Omega'_3
+  \foreach \j/\x in {1/1.15, 2/3.05, 3/4.95} {
+    \node[rounded corners=3pt, fill=greenbg, draw=greenborder, line width=0.95pt, minimum width=1.12cm, minimum height=0.68cm, font=\scriptsize\bfseries, text=greenborder]
+      (O\j) at (\x, 1.68) {$\Omega'_{\j}$};
+  }
+
+  % All 9 boundary-adjacency connectors forming K_{3,3}
+  \foreach \i in {1,2,3} {
+    \foreach \j in {1,2,3} {
+      \draw[crimson!75!black, line width=0.85pt, opacity=0.82] (P\i.south) -- (O\j.north);
+    }
+  }
+
+  \node[font=\tiny, text=black!80, align=center] at (3.05, 0.72)
+    {3 passes each adjacent to 3 residual sub-arenas\\
+     $\implies K_{3,3} \preceq G_{\mathrm{cells}}$ (impossible in planar grid)};
+\end{scope}
+
+\end{tikzpicture}
+\caption{\textbf{Topological Obstructions Behind the $O(N^{7/4})$ Barrier.}
+(a)~For disjoint trees $(T_{\mathrm{outer}}, T_{\mathrm{core}})$ bounding an initially free annulus $\mathcal{A}$ of max rib depth $D \le m$, partitioning $\mathcal{A}$ into four cyclic arcs $\mathcal{A}_1,\dots,\mathcal{A}_4$ and placing radial cuts of gap $\le h = \lfloor c_{\mathcal{A}}^2 K / 120 \rfloor$ in opposite arcs $\mathcal{A}_1$ and $\mathcal{A}_3$ separates $\mathcal{C}' \supseteq \mathcal{A}_2$ from $\mathcal{C}'' \supseteq \mathcal{A}_4$ with combined Menger capacity $< 2h$; every crossing must thread the narrow dashed gaps (Theorem~\ref{thm:annulus}).
+(b)~Routing $3$ disjoint cyclic pass segments $\Pi_1, \Pi_2, \Pi_3$ each retaining a $4$-neighbor in $3$ pocket-free residual sub-arenas $\Omega'_1, \Omega'_2, \Omega'_3$ contracts to a $K_{3,3}$ minor in $G_{\mathrm{cells}}$ (Proposition~\ref{prop:k33}).}
+\label{fig:barriers}
+\end{figure}
