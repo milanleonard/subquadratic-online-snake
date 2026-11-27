@@ -103,6 +103,8 @@ RowSummary run_suite_row(const std::string& algo, int n, int trials,
 int main(int argc, char** argv) {
     std::string out_csv = (argc > 1) ? argv[1] : "results/benchmarks_run.csv";
     std::string only_algo = (argc > 2) ? argv[2] : "all";
+    int only_n = (argc > 3) ? std::stoi(argv[3]) : 0;
+    int override_trials = (argc > 4) ? std::stoi(argv[4]) : 0;
 
     // Warm up OpenMP thread pool before the first timed benchmark job.
     {
@@ -121,12 +123,12 @@ int main(int argc, char** argv) {
     };
 
     std::vector<Job> jobs = {
-        {"fixed_cycle",      {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}}},
-        {"cycle_50",         {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}}},
+        {"fixed_cycle",      {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}, {1024, 8}}},
+        {"cycle_50",         {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}, {1024, 8}}},
         {"cycle_100",        {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}}},
         {"dhcr_repair",      {{16, 16}, {32, 16}, {64, 16}, {128, 8}, {256, 8}}},
-        {"tree_raid_proved", {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}}},
-        {"tree_raid_tuned",  {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}}},
+        {"tree_raid_proved", {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}, {1024, 8}}},
+        {"tree_raid_tuned",  {{32, 16}, {64, 16}, {128, 16}, {256, 16}, {512, 8}, {1024, 8}}},
     };
 
     std::ofstream csv(out_csv);
@@ -150,7 +152,10 @@ int main(int argc, char** argv) {
         if (only_algo != "all" && only_algo != job.algo) continue;
         double prev_N = 0.0, prev_mean = 0.0;
         for (auto [n, trials] : job.sizes_trials) {
-            RowSummary r = run_suite_row(job.algo, n, trials, prev_N, prev_mean);
+            if (only_n == 0 && n > 512) continue;
+            if (only_n > 0 && n != only_n) continue;
+            int run_trials = (override_trials > 0) ? override_trials : trials;
+            RowSummary r = run_suite_row(job.algo, n, run_trials, prev_N, prev_mean);
             prev_N = static_cast<double>(r.N);
             prev_mean = r.mean_moves;
 

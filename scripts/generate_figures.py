@@ -17,7 +17,7 @@ plt.rcParams.update({
     "axes.labelsize": 10,
     "axes.titlesize": 10.5,
     "legend.fontsize": 8.2,
-    "xtick.labelsize": 8.8,
+    "xtick.labelsize": 8.6,
     "ytick.labelsize": 8.8,
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -73,7 +73,7 @@ def make_scaling_figure(data, out_dir):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.85), gridspec_kw={"wspace": 0.27})
     order = ["fixed_cycle", "cycle_50", "cycle_100", "dhcr_repair", "tree_raid_proved", "tree_raid_tuned"]
 
-    # Panel A: Normalized Moves / N^2 vs n (log-2 x axis)
+    # Panel A: Normalized Steps / N^2 vs n (log-2 x axis)
     for algo in order:
         if algo not in data:
             continue
@@ -85,34 +85,34 @@ def make_scaling_figure(data, out_dir):
         ax1.errorbar(ns, ys, yerr=se, label=st["label"], color=st["color"],
                      linestyle=st["ls"], marker=st["marker"], capsize=2.5,
                      linewidth=2.1 if "tree_raid" in algo else 1.6,
-                     markersize=6.0 if "tree_raid" in algo else 4.8)
+                     markersize=5.8 if "tree_raid" in algo else 4.6)
 
     ax1.set_xscale("log", base=2)
-    ax1.set_xticks([32, 64, 128, 256, 512])
-    ax1.set_xticklabels(["32\n(1k)", "64\n(4k)", "128\n(16k)", "256\n(65.5k)", "512\n(262k)"])
-    ax1.set_xlim(27, 670)
-    ax1.set_ylim(0.04, 0.285)
+    ax1.set_xticks([32, 64, 128, 256, 512, 1024])
+    ax1.set_xticklabels(["32\n(1k)", "64\n(4k)", "128\n(16k)", "256\n(65.5k)", "512\n(262k)", "1024\n(1.05M)"])
+    ax1.set_xlim(26, 1650)
+    ax1.set_ylim(0.03, 0.285)
     ax1.set_xlabel(r"Board side $n$ (cells $N = n^2$)")
-    ax1.set_ylabel(r"Normalized mean moves $M(N) / N^2$")
+    ax1.set_ylabel(r"Normalized mean steps $M(N) / N^2$")
     ax1.set_title(r"(a) Quadratic Plateau vs. Sub-Quadratic Decay")
 
-    for algo, dy in [("fixed_cycle", 0.005), ("cycle_50", 0.004), ("cycle_100", -0.011),
-                     ("tree_raid_proved", 0.004), ("tree_raid_tuned", -0.009)]:
-        if algo in data and data[algo][-1]["n"] == 512:
+    for algo, dy in [("fixed_cycle", 0.002), ("cycle_50", 0.002),
+                     ("tree_raid_proved", 0.002), ("tree_raid_tuned", -0.004)]:
+        if algo in data and data[algo][-1]["n"] == 1024:
             val = data[algo][-1]["norm_n2"]
-            ax1.annotate(f"{val:.3f}", xy=(512, val), xytext=(545, val + dy),
+            ax1.annotate(f"{val:.3f}", xy=(1024, val), xytext=(1110, val + dy),
                          fontsize=8.0, fontweight="bold" if "tree_raid" in algo else "normal",
                          color=STYLE[algo]["color"], va="center")
 
-    # Panel B: Local Scaling Exponent across doublings
-    pair_labels = [r"$32{\to}64$", r"$64{\to}128$", r"$128{\to}256$", r"$256{\to}512$"]
-    pair_map = {64: 0, 128: 1, 256: 2, 512: 3}
+    # Panel B: Local Scaling Exponent across five doublings
+    pair_labels = [r"$32{\to}64$", r"$64{\to}128$", r"$128{\to}256$", r"$256{\to}512$", r"$512{\to}1024$"]
+    pair_map = {64: 0, 128: 1, 256: 2, 512: 3, 1024: 4}
 
     ax2.axhline(2.0, color="#94a3b8", lw=1.0, ls=":", zorder=1)
     ax2.axhline(1.75, color="#0284c7", lw=1.0, ls="--", alpha=0.70, zorder=1)
     ax2.axhline(5.0 / 3.0, color="#64748b", lw=0.95, ls="-.", alpha=0.70, zorder=1)
-    ax2.text(3.12, 1.744, r"$\frac{7}{4}=1.75$", fontsize=8.4, color="#0284c7", va="top", ha="left")
-    ax2.text(3.12, 5.0 / 3.0 - 0.005, r"$\frac{5}{3}\approx 1.67$", fontsize=8.4, color="#475569", va="top", ha="left")
+    ax2.text(4.12, 1.744, r"$\frac{7}{4}=1.75$", fontsize=8.3, color="#0284c7", va="top", ha="left")
+    ax2.text(4.12, 5.0 / 3.0 - 0.005, r"$\frac{5}{3}\approx 1.67$", fontsize=8.3, color="#475569", va="top", ha="left")
 
     for algo in order:
         if algo not in data:
@@ -127,11 +127,11 @@ def make_scaling_figure(data, out_dir):
         st = STYLE[algo]
         ax2.plot(xs, ys, label=st["label"], color=st["color"], linestyle=st["ls"],
                  marker=st["marker"], linewidth=2.1 if "tree_raid" in algo else 1.5,
-                 markersize=6.0 if "tree_raid" in algo else 4.6)
+                 markersize=5.8 if "tree_raid" in algo else 4.5)
 
-    ax2.set_xticks([0, 1, 2, 3])
-    ax2.set_xticklabels(pair_labels)
-    ax2.set_xlim(-0.25, 3.72)
+    ax2.set_xticks([0, 1, 2, 3, 4])
+    ax2.set_xticklabels(pair_labels, fontsize=8.0)
+    ax2.set_xlim(-0.25, 4.92)
     ax2.set_ylim(1.60, 2.07)
     ax2.set_xlabel(r"Consecutive board doubling $n_1 \to n_2$")
     ax2.set_ylabel(r"Local exponent $\hat{a} = \log(M_2/M_1)/\log(N_2/N_1)$")
@@ -149,33 +149,32 @@ def make_deciles_runtime_figure(data, out_dir):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.95), gridspec_kw={"wspace": 0.28})
     order = ["fixed_cycle", "cycle_50", "cycle_100", "dhcr_repair", "tree_raid_proved", "tree_raid_tuned"]
 
-    # Panel A: All 10 fill deciles at n = 512 (moves/apple in units of n)
+    # Panel A: All 10 fill deciles at n = 1024 (steps/apple in units of n)
     dec_x = np.arange(10) * 10 + 5
-    zorder_map = {"fixed_cycle": 2, "cycle_100": 3, "cycle_50": 5, "tree_raid_proved": 4, "tree_raid_tuned": 6}
-    for algo in ["fixed_cycle", "cycle_100", "cycle_50", "tree_raid_proved", "tree_raid_tuned"]:
+    zorder_map = {"fixed_cycle": 2, "cycle_50": 5, "tree_raid_proved": 4, "tree_raid_tuned": 6}
+    for algo in ["fixed_cycle", "cycle_50", "tree_raid_proved", "tree_raid_tuned"]:
         if algo not in data:
             continue
-        rows512 = [r for r in data[algo] if r["n"] == 512]
-        if not rows512:
+        rows1024 = [r for r in data[algo] if r["n"] == 1024]
+        if not rows1024:
             continue
         st = STYLE[algo]
-        ax1.plot(dec_x, rows512[0]["dec"], label=st["label"], color=st["color"],
+        ax1.plot(dec_x, rows1024[0]["dec"], label=st["label"], color=st["color"],
                  linestyle=st["ls"], marker=st["marker"], zorder=zorder_map[algo],
                  linewidth=2.2 if "tree_raid" in algo else (1.9 if algo == "cycle_50" else 1.6),
                  markersize=5.6 if "tree_raid" in algo else 4.6)
 
     ax1.axvspan(30, 70, color="#059669", alpha=0.075, zorder=1)
-    ax1.text(50, 244, "Mid-game (30–70% fill)", fontsize=7.8, color="#047857",
+    ax1.text(50, 492, "Mid-game (30–70% fill)", fontsize=7.8, color="#047857",
              ha="center", va="top", fontweight="bold")
     ax1.set_xticks(np.arange(0, 101, 20))
     ax1.set_xlabel("Board fill percentage (%)")
-    ax1.set_ylabel(r"Mean moves / apple (in units of $n = 512$)")
-    ax1.set_title(r"(a) Per-Decile Cost Profile at $n = 512$ ($N = 262{,}144$)")
+    ax1.set_ylabel(r"Mean steps / apple (in units of $n = 1024$)")
+    ax1.set_title(r"(a) Per-Decile Cost Profile at $n = 1024$ ($N = 1.05\text{M}$)")
     ax1.set_xlim(0, 100)
-    ax1.set_ylim(0, 260)
+    ax1.set_ylim(0, 520)
 
-    # Panel B: Wall-clock runtime relative to Tapsell Cycle+50% (n = 64..512) with +-1 SE error bars
-    # and direct Xeon Gold 6154 single-game wall-time callouts (s) at each curve's max tested n.
+    # Panel B: Wall-clock runtime relative to Tapsell Cycle+50% (n = 64..1024) with +-1 SE error bars
     ref_wall = {r["n"]: (r["mean_wall_s"], r["se_wall_s"]) for r in data["cycle_50"]}
     ax2.axhline(1.0, color="#d97706", lw=1.0, ls="--", alpha=0.45, zorder=1)
 
@@ -185,7 +184,6 @@ def make_deciles_runtime_figure(data, out_dir):
         rows = [r for r in data[algo] if r["n"] >= 64 and r["n"] in ref_wall]
         ns = np.array([r["n"] for r in rows])
         ratios = np.array([r["mean_wall_s"] / ref_wall[r["n"]][0] for r in rows])
-        # Propagate relative SE of algorithm runtime (plus reference SE for non-reference curves)
         rel_se = []
         for r, rat in zip(rows, ratios):
             rw, rse = ref_wall[r["n"]]
@@ -201,26 +199,26 @@ def make_deciles_runtime_figure(data, out_dir):
 
     ax2.set_xscale("log", base=2)
     ax2.set_yscale("log")
-    ax2.set_xticks([64, 128, 256, 512])
-    ax2.set_xticklabels(["64\n(4k)", "128\n(16k)", "256\n(65.5k)", "512\n(262k)"])
-    ax2.set_yticks([0.75, 1.0, 1.5, 2.0, 4.0, 8.0])
-    ax2.set_yticklabels(["0.75×", "1.0×", "1.5×", "2.0×", "4.0×", "8.0×"])
-    ax2.set_xlim(54, 780)
-    ax2.set_ylim(0.70, 10.5)
+    ax2.set_xticks([64, 128, 256, 512, 1024])
+    ax2.set_xticklabels(["64\n(4k)", "128\n(16k)", "256\n(65.5k)", "512\n(262k)", "1024\n(1.05M)"])
+    ax2.set_yticks([0.6, 0.75, 1.0, 1.5, 2.0, 4.0, 8.0])
+    ax2.set_yticklabels(["0.60×", "0.75×", "1.0×", "1.5×", "2.0×", "4.0×", "8.0×"])
+    ax2.set_xlim(52, 1850)
+    ax2.set_ylim(0.55, 10.5)
     ax2.set_xlabel(r"Board side $n$ (cells $N = n^2$)")
     ax2.set_ylabel("Wall time relative to Tapsell Cycle+50%")
     ax2.set_title("(b) Relative Wall-Clock Runtime (Xeon Gold 6154)")
 
-    # Direct single-game wall-clock time callouts (formatted dynamically from CSV)
+    # Direct single-game wall-clock callouts formatted dynamically from CSV
     callouts = {
-        "dhcr_repair":      (256, 256 * 1.18, 1.12, "{w:.1f}s @ 256"),
-        "fixed_cycle":      (512, 548,        1.14, "{w:.0f}s"),
-        "cycle_100":        (512, 548,        0.88, "{w:.0f}s"),
-        "tree_raid_proved": (512, 548,        1.00, "{w:.0f}s"),
-        "cycle_50":         (512, 548,        1.09, "{w:.0f}s"),
-        "tree_raid_tuned":  (512, 548,        0.86, "{w:.0f}s"),
+        "dhcr_repair":      (256,  256 * 1.18, 1.12, lambda w: f"{w:.1f}s @ 256"),
+        "cycle_100":        (512,  512 * 1.15, 0.78, lambda w: f"{w:.0f}s @ 512"),
+        "fixed_cycle":      (1024, 1135,       1.04, lambda w: f"{w/60:.0f}m"),
+        "tree_raid_proved": (1024, 1135,       1.16, lambda w: f"{w/60:.0f}m"),
+        "cycle_50":         (1024, 1135,       0.88, lambda w: f"{w/60:.0f}m"),
+        "tree_raid_tuned":  (1024, 1135,       0.98, lambda w: f"{w/60:.0f}m (0.68×)"),
     }
-    for algo, (target_n, x_txt, y_mult, fmt) in callouts.items():
+    for algo, (target_n, x_txt, y_mult, fmt_fn) in callouts.items():
         if algo not in data or target_n not in ref_wall:
             continue
         match = [r for r in data[algo] if r["n"] == target_n]
@@ -228,8 +226,8 @@ def make_deciles_runtime_figure(data, out_dir):
             continue
         w = match[0]["mean_wall_s"]
         rat = w / ref_wall[target_n][0]
-        ax2.annotate(fmt.format(w=w), xy=(target_n, rat), xytext=(x_txt, rat * y_mult),
-                     fontsize=7.9, fontweight="bold" if "tree_raid" in algo else "normal",
+        ax2.annotate(fmt_fn(w), xy=(target_n, rat), xytext=(x_txt, rat * y_mult),
+                     fontsize=7.7, fontweight="bold" if "tree_raid" in algo else "normal",
                      color=STYLE[algo]["color"], va="center",
                      arrowprops=dict(arrowstyle="-", color=STYLE[algo]["color"], lw=0.6, alpha=0.6))
 
@@ -242,7 +240,7 @@ def make_deciles_runtime_figure(data, out_dir):
 
 
 def make_midgame_scaling_figure(data, out_dir):
-    fig, ax = plt.subplots(figsize=(5.8, 3.65))
+    fig, ax = plt.subplots(figsize=(6.0, 3.70))
     for algo in ["fixed_cycle", "cycle_50", "cycle_100", "tree_raid_proved", "tree_raid_tuned"]:
         if algo not in data:
             continue
@@ -252,32 +250,32 @@ def make_midgame_scaling_figure(data, out_dir):
         st = STYLE[algo]
         ax.plot(ns, mid, label=st["label"], color=st["color"], linestyle=st["ls"],
                 marker=st["marker"], linewidth=2.1 if "tree_raid" in algo else 1.6)
-        if rows[-1]["n"] == 512:
+        if rows[-1]["n"] == 1024:
             if algo == "fixed_cycle":
-                ax.annotate(f"{mid[-1]:.0f}$n$ (Fixed/Unb.)", xy=(512, mid[-1]),
-                            xytext=(548, mid[-1] * 1.09), fontsize=7.9, color="#475569", va="center")
+                ax.annotate(f"{mid[-1]:.0f}$n$", xy=(1024, mid[-1]),
+                            xytext=(1110, mid[-1] * 1.11), fontsize=7.9, color="#475569", va="center")
             elif algo == "cycle_50":
-                ax.annotate(f"{mid[-1]:.1f}$n$", xy=(512, mid[-1]),
-                            xytext=(548, mid[-1] * 0.89), fontsize=7.9, color=st["color"], va="center")
-            elif algo != "cycle_100":
-                ax.annotate(f"{mid[-1]:.1f}$n$", xy=(512, mid[-1]), xytext=(548, mid[-1]),
+                ax.annotate(f"{mid[-1]:.0f}$n$", xy=(1024, mid[-1]),
+                            xytext=(1110, mid[-1] * 0.89), fontsize=7.9, color=st["color"], va="center")
+            else:
+                ax.annotate(f"{mid[-1]:.1f}$n$", xy=(1024, mid[-1]), xytext=(1110, mid[-1]),
                             fontsize=8.1, color=st["color"], va="center", fontweight="bold")
 
-    ns_ref = np.array([32.0, 512.0])
+    ns_ref = np.array([32.0, 1024.0])
     ax.plot(ns_ref, 0.25 * ns_ref, color="#94a3b8", ls=":", lw=0.9)
     ax.plot(ns_ref, 1.55 * np.sqrt(ns_ref), color="#059669", ls=":", lw=1.0, alpha=0.65)
-    ax.text(230, 17.5, r"slope $\frac{1}{2}$ ($O(N^{7/4})$)", fontsize=8.2, color="#059669", rotation=18)
+    ax.text(280, 19.5, r"slope $\frac{1}{2}$ ($O(N^{7/4})$)", fontsize=8.2, color="#059669", rotation=17)
 
     ax.set_xscale("log", base=2)
     ax.set_yscale("log", base=2)
-    ax.set_xticks([32, 64, 128, 256, 512])
-    ax.set_xticklabels(["32", "64", "128", "256", "512"])
-    ax.set_yticks([8, 16, 32, 64, 128])
-    ax.set_yticklabels(["$8n$", "$16n$", "$32n$", "$64n$", "$128n$"])
-    ax.set_xlim(28, 1120)
-    ax.set_ylim(5.5, 195)
+    ax.set_xticks([32, 64, 128, 256, 512, 1024])
+    ax.set_xticklabels(["32", "64", "128", "256", "512", "1024"])
+    ax.set_yticks([8, 16, 32, 64, 128, 256])
+    ax.set_yticklabels(["$8n$", "$16n$", "$32n$", "$64n$", "$128n$", "$256n$"])
+    ax.set_xlim(28, 1950)
+    ax.set_ylim(5.5, 420)
     ax.set_xlabel(r"Board side $n$")
-    ax.set_ylabel(r"Mid-game (40–60%) moves/apple (units of $n$)")
+    ax.set_ylabel(r"Mid-game (40–60%) steps/apple (units of $n$)")
     ax.set_title(r"Mid-Game (40–60% Fill) Scaling: $\Theta(N^2)$ vs. $O(N^{7/4})$")
     ax.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#cbd5e1")
 

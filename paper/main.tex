@@ -83,34 +83,34 @@ Structural Barriers, and Lower Bounds}}
 \maketitle
 
 \begin{abstract}
-On an even $n \times n$ grid ($N = n^2$ cells), online \emph{Snake} grows a snake from length~$1$ to $N$ by eating one uniformly random free-cell apple at a time with no collisions or stalls. Standard guaranteed-win strategies---static Hamiltonian cycles ($\approx 0.25\,N^2$), Tapsell's $50\%$-cutoff shortcut cycles ($\approx 0.125\,N^2$), and dynamic Hamiltonian-cycle repair---all require $\Theta(N^2)$ expected moves because above $50\%$ fill the snake's $\Theta(N)$-length body blocks interior shortcuts.
+On an even $n \times n$ grid ($N = n^2$ cells), online \emph{Snake} grows a snake from length~$1$ to $N$ by advancing the head one orthogonal cell per discrete \emph{step} (distinct from a player's direction-change turn) to eat one uniformly random free-cell apple at a time with no collisions or stalls. Standard guaranteed-win strategies---static Hamiltonian cycles ($\approx 0.25\,N^2$), Tapsell's $50\%$-cutoff shortcut cycles ($\approx 0.125\,N^2$), and dynamic Hamiltonian-cycle repair---all require $\Theta(N^2)$ expected steps because above $50\%$ fill the snake's $\Theta(N)$-length body blocks interior shortcuts.
 
-We break this barrier with the \textbf{Fixed-Master Zero-Sweep Tree-Raid Epoch} algorithm, winning on every sample path ($\Pr(\mathrm{win})=1$) in $\E[M(N)] = O(N^{7/4})$ expected moves and $O(1)$ amortized CPU time per move. On the converse side, we prove annulus Menger-cut, $1$D $R$-cancellation, and multi-arena/tip-to-tip barriers at $O(N^{7/4})$, give an elementary $\Omega(N^{5/3})$ lower bound for short-epoch pocket-free foliated raid-and-flush strategies, and reduce any unconditional $\Omega(N^{3/2+c})$ bound to a single self-avoiding arc dichotomy. We machine-verify the static combinatorial safety kernel in standalone Lean~4 (zero \texttt{sorry}, zero Mathlib) and validate scaling and wall-clock competitiveness in C++20 benchmarks up to $n = 512$ ($N = 262{,}144$).
+We break this barrier with the \textbf{Fixed-Master Zero-Sweep Tree-Raid Epoch} algorithm, winning on every sample path ($\Pr(\mathrm{win})=1$) in $\E[M(N)] = O(N^{7/4})$ expected steps and $O(1)$ amortized CPU time per step. On the converse side, we prove annulus Menger-cut, $1$D $R$-cancellation, and multi-arena/tip-to-tip barriers at $O(N^{7/4})$, give an elementary $\Omega(N^{5/3})$ lower bound for short-epoch pocket-free foliated raid-and-flush strategies, and reduce any unconditional $\Omega(N^{3/2+c})$ bound to a single self-avoiding arc dichotomy. We machine-verify the static combinatorial safety kernel and key deterministic bounds in Lean~4 (zero \texttt{sorry}) and validate sub-quadratic scaling and decisive wall-clock speedup in C++20 benchmarks up to $n = 1024$ ($N = 1{,}048{,}576$ cells).
 \end{abstract}
 
 % ==============================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Guaranteeing a win in Snake on an even $n \times n$ grid ($N = n^2$ cells) is trivial: follow a fixed Hamiltonian cycle~\cite{itai1982hamilton,gabriely2001spanning} and finish in $(N-1)(N+2)/4 \approx 0.25\,N^2$ expected moves. Practical bots cut moves on small boards via cycle shortcutting~\cite{tapsell2015nokia,liu2016snake} or dynamic Hamiltonian-cycle repair (DHCR)~\cite{haidet2020snake,vanlaarhoven2020snake}. Asymptotically, however, standard guaranteed-win strategies stay $\Theta(N^2)$: above $50\%$ fill, cycle shortcuts collapse (and continuing them past $50\%$ degrades expected moves back to $0.25\,N^2$), while DHCR's live body locks balanced spanning-tree edges in place while incurring heavy per-apple re-planning cost. Recent complexity work~\cite{graafsma2025playing} showed deciding winnability on arbitrary grid subgraphs is NP-hard, leaving open the basic quantitative question on the full grid: \emph{can a guaranteed-win online Snake strategy achieve $O(N^a)$ expected moves for some $a < 2$?}
+Guaranteeing a win in Snake on an even $n \times n$ grid ($N = n^2$ cells) is trivial: follow a fixed Hamiltonian cycle~\cite{itai1982hamilton,gabriely2001spanning} and finish in $(N-1)(N+2)/4 \approx 0.25\,N^2$ expected steps. Practical bots cut steps on small boards via cycle shortcutting~\cite{tapsell2015nokia,liu2016snake} or dynamic Hamiltonian-cycle repair (DHCR)~\cite{haidet2020snake,vanlaarhoven2020snake}. Asymptotically, however, standard guaranteed-win strategies stay $\Theta(N^2)$: above $50\%$ fill, cycle shortcuts collapse (and continuing them past $50\%$ degrades expected steps back to $0.25\,N^2$), while DHCR's live body locks balanced spanning-tree edges in place while incurring heavy per-apple re-planning cost. Recent complexity work~\cite{graafsma2025playing} showed deciding winnability on arbitrary grid subgraphs is NP-hard, leaving open the basic quantitative question on the full grid: \emph{can a guaranteed-win online Snake strategy achieve $O(N^a)$ expected steps for some $a < 2$?}
 
-The trivial lower bound is $\Omega(N^{3/2})$ (random apples lie at expected $L_1$-distance $\Omega(\sqrt{N})$ from the head). Beating $N^2$ requires harvesting $\omega(1)$ apples per $\Theta(N)$-move pass at high fill without self-collision or sealing unreachable pockets behind a $\Theta(N)$-length body.
+The trivial lower bound is $\Omega(N^{3/2})$ (random apples lie at expected $L_1$-distance $\Omega(\sqrt{N})$ from the head). Beating $N^2$ requires harvesting $\omega(1)$ apples per $\Theta(N)$-step pass at high fill without self-collision or sealing unreachable pockets behind a $\Theta(N)$-length body.
 
 \paragraph{Overview of results.}
 \begin{itemize}[leftmargin=1.4em,itemsep=1.5pt]
-  \item \textbf{$O(N^{7/4})$ guaranteed-win algorithm (\Cref{sec:algo,sec:upper}):} Freezing one fixed $2\times 2$-block spanning tree $\Tmaster$ and carving rib-convex valley-hanging block-tree raids gives $\Pr(\mathrm{win})=1$, $\E[M(N)] = O(N^{7/4})$, and $O(1)$ amortized CPU time per move, backed by a deterministic $\Trescue$ overflow guard.
+  \item \textbf{$O(N^{7/4})$ guaranteed-win algorithm (\Cref{sec:algo,sec:upper}):} Freezing one fixed $2\times 2$-block spanning tree $\Tmaster$ and carving rib-convex valley-hanging block-tree raids gives $\Pr(\mathrm{win})=1$, $\E[M(N)] = O(N^{7/4})$, and $O(1)$ amortized CPU time per step, backed by a deterministic $\Trescue$ overflow guard.
   \item \textbf{Barriers and lower bounds (\Cref{sec:barriers,sec:lower}):} We prove $O(N^{7/4})$ obstructions for annulus, $1$D multi-band, multi-arena, and chordal tip-to-tip designs; an elementary $\Omega(N^{5/3})$ bound for short-epoch pocket-free foliated raid-and-flush strategies (avoiding black-box Beardwood--Halton--Hammersley~\cite{beardwood1959shortest}); and a reduction from any unconditional $\Omega(N^{3/2+c})$ bound to one self-avoiding arc dichotomy $\mathcal{L}(\delta)$.
-  \item \textbf{Formal verification and benchmarks (\Cref{sec:lean,sec:exp}):} The static combinatorial safety kernel is verified in standalone Lean~4~\cite{moura2021lean4} ($5{,}133$ lines, zero \texttt{sorry}), and pinned C++20 benchmarks up to $n=512$ confirm sub-quadratic decay ($\hat{a}=1.762$, $0.0739\,N^2$) and wall-clock crossover with Tapsell's $50\%$-cutoff cycle.
+  \item \textbf{Formal verification and benchmarks (\Cref{sec:lean,sec:exp}):} The static combinatorial safety kernel and key deterministic bounds are verified in Lean~4~\cite{moura2021lean4} ($6{,}548$ lines, zero \texttt{sorry}), and NUMA-pinned C++20 benchmarks up to $n=1024$ ($1.05\text{M}$ cells) confirm $O(N^{7/4})$ scaling ($\hat{a}=1.744$, $0.0518\,N^2$) and decisive wall-clock speedup ($3.29\times$ over Fixed Cycle, $1.46\times$ over Tapsell's $50\%$-cutoff cycle).
 \end{itemize}
 
 \paragraph{Game model.}
-Let $\Gcells$ be the $n \times n$ $4$-neighbor grid ($n = 2m$ even, $N = n^2$) and $\Gblocks$ the $m \times m$ grid of $2 \times 2$ blocks ($M_{\mathrm{blk}} = m^2 = N/4$). Any connected subtree $T \subseteq \Gblocks$ induces a canonical simple cycle $C(T)$ of length $4|V(T)|$ in $\Gcells$ obtained by turning clockwise inside each $2 \times 2$ block and crossing every edge of $T$~\cite{gabriely2001spanning}. Starting at length $\ell = 1$ on a uniform cell, one apple spawns uniformly on the unoccupied cells $F(t) = V(\Gcells) \setminus B(t)$ ($f(t) = N - \ell(t)$). Stepping onto the apple increments $\ell$ with the tail fixed; otherwise the tail vacates \emph{first} (so stepping into the vacating tail is legal). Winning occurs at $\ell = N$.
+Let $\Gcells$ be the $n \times n$ $4$-neighbor grid ($n = 2m$ even, $N = n^2$) and $\Gblocks$ the $m \times m$ grid of $2 \times 2$ blocks ($M_{\mathrm{blk}} = m^2 = N/4$). Any connected subtree $T \subseteq \Gblocks$ induces a canonical simple cycle $C(T)$ of length $4|V(T)|$ in $\Gcells$ obtained by turning clockwise inside each $2 \times 2$ block and crossing every edge of $T$~\cite{gabriely2001spanning}. Starting at length $\ell = 1$ on a uniform cell, one apple spawns uniformly on the unoccupied cells $F(t) = V(\Gcells) \setminus B(t)$ ($f(t) = N - \ell(t)$). At each discrete \emph{step} (one single-cell advance of the head to an orthogonal $4$-neighbor, distinct from a player's direction-change turn; cf.~\cite{graafsma2025playing}), stepping onto the apple increments $\ell$ with the tail fixed; otherwise the tail vacates \emph{first} (so stepping into the vacating tail is legal). Let $M(N)$ denote the total number of steps to reach $\ell = N$.
 
 % ==============================================================================
 \section{The Fixed-Master Zero-Sweep Tree-Raid Algorithm}
 \label{sec:algo}
 
-Dynamic tree repair stalls above $50\%$ fill because the occupied body simultaneously straddles both crossing cells of balanced tree edges, locking them for $\Theta(N)$ moves and causing tree drift. Our core idea is to \textbf{never rewire the master tree}: freeze one spanning tree $\Tmaster$, temporarily remove a \emph{rib-convex} block set $U$ during short raid epochs, and flush back onto a pure arc of $\Tmaster$ in $O(N)$ moves.
+Dynamic tree repair stalls above $50\%$ fill because the occupied body simultaneously straddles both crossing cells of balanced tree edges, locking them for $\Theta(N)$ steps and causing tree drift. Our core idea is to \textbf{never rewire the master tree}: freeze one spanning tree $\Tmaster$, temporarily remove a \emph{rib-convex} block set $U$ during short raid epochs, and flush back onto a pure arc of $\Tmaster$ in $O(N)$ steps.
 
 \input{figures/fig_architecture}
 
@@ -158,10 +158,10 @@ Each hung block is fresh, distinct from $b_{\mathrm{L}}$, and attached by one ed
 \end{proof}
 
 \paragraph{Zero-drift flush, endgame, and $O(1)$ amortized CPU.}
-When an epoch hits its raid cap $K(\ell_0, f_0)$ or aborts: \textbf{Pass~1} follows $C_{\mathrm{out}}$ for $\ell_{\mathrm{p1}}$ non-eating moves (checking $f_{\mathrm{outside}} \le 1$ before every step), evacuating all snake cells from $U_k \setminus V(\Tcore)$ regardless of bonus apples (\texttt{mixed\us flush\us all\us in\us cycle}), then resets $U \leftarrow V(\Tcore)$; any excluded apple is swept on $C_0 := C(\Tmaster \setminus \Tcore)$ (temporarily enabling $e_{\mathrm{bridge}}$ and re-flushing $\Tcore$ if $a \in V(\Tcore)$); \textbf{Pass~2} (proved variant) takes $\ell_{\mathrm{p2}}$ non-eating moves on $C_0$ to align the snake into a single contiguous arc of $C_0$. Once $f \le F_{\mathrm{switch}}$, \textbf{Endgame} runs Pass~1 once and follows $C(\Tmaster)$ to $\ell = N$. Using precomputed tables and timestamp-tagged planning arrays, successful raids take $O(|V(S_k)|)$ time over $4|V(S_k)|+1$ moves and failed attempts amortize against the $\Theta(N)$-move flush, yielding $O(1)$ amortized CPU time per move ($O(N^{7/4})$ total).
+When an epoch hits its raid cap $K(\ell_0, f_0)$ or aborts: \textbf{Pass~1} follows $C_{\mathrm{out}}$ for $\ell_{\mathrm{p1}}$ non-eating steps (checking $f_{\mathrm{outside}} \le 1$ before every step), evacuating all snake cells from $U_k \setminus V(\Tcore)$ regardless of bonus apples (\texttt{mixed\us flush\us all\us in\us cycle}), then resets $U \leftarrow V(\Tcore)$; any excluded apple is swept on $C_0 := C(\Tmaster \setminus \Tcore)$ (temporarily enabling $e_{\mathrm{bridge}}$ and re-flushing $\Tcore$ if $a \in V(\Tcore)$); \textbf{Pass~2} (proved variant) takes $\ell_{\mathrm{p2}}$ non-eating steps on $C_0$ to align the snake into a single contiguous arc of $C_0$. Once $f \le F_{\mathrm{switch}}$, \textbf{Endgame} runs Pass~1 once and follows $C(\Tmaster)$ to $\ell = N$. Using precomputed tables and timestamp-tagged planning arrays, successful raids take $O(|V(S_k)|)$ time over $4|V(S_k)|+1$ steps and failed attempts amortize against the $\Theta(N)$-step flush, yielding $O(1)$ amortized CPU time per step ($O(N^{7/4})$ total).
 
 % ==============================================================================
-\section{Proof of \texorpdfstring{$O(N^{7/4})$}{O(N\textasciicircum(7/4))} Expected Moves and \texorpdfstring{$\Pr(\mathrm{win}) = 1$}{Pr(win) = 1}}
+\section{Proof of \texorpdfstring{$O(N^{7/4})$}{O(N\textasciicircum(7/4))} Expected Steps and \texorpdfstring{$\Pr(\mathrm{win}) = 1$}{Pr(win) = 1}}
 \label{sec:upper}
 
 Two subtleties threaten multi-raid epochs: hung inward chains could cascade across columns, and a growing $U_k$ of area $\Theta(k^2\sqrt{N})$ could become a quadratic target for apples (which would cap $K$ at $N^{1/6}$). Lemmas~\ref{lem:chebyshev}--\ref{lem:twopass} resolve both; routine geometric verifications for Lemmas~\ref{lem:chebyshev} and~\ref{lem:twopass}(b) are deferred to \Cref{app:upper}.
@@ -178,42 +178,42 @@ and hence $\sum_{j=1}^{k} |V(S_j)| = |U_k \setminus V(\Tcore)| \le (6k + 3)m + 4
 
 \begin{lemma}[Live-Body Shielding]
 \label{lem:shielding}
-If epoch moves from Raid~$1$ through Raid~$k$ satisfy $M_{\mathrm{epoch}}(k) < 0.90\,\ell_0$, then when Apple~$k$ is eaten inside $S_k$, \textbf{no cell of $\bigsqcup_{j=1}^{k-1} V(S_j)$ is unoccupied}, so $|U_k \cap F(t_k)| \le 4|V(\Tcore)| + 4|V(S_k)|$ and
+If epoch steps from Raid~$1$ through Raid~$k$ satisfy $M_{\mathrm{epoch}}(k) < 0.90\,\ell_0$, then when Apple~$k$ is eaten inside $S_k$, \textbf{no cell of $\bigsqcup_{j=1}^{k-1} V(S_j)$ is unoccupied}, so $|U_k \cap F(t_k)| \le 4|V(\Tcore)| + 4|V(S_k)|$ and
 \[
   \sum_{k=1}^{K} |U_k \cap F(t_k)| \le 4K|V(\Tcore)| + 4|U_K \setminus V(\Tcore)| = O(K^2\sqrt{N}).
 \]
 \end{lemma}
 \begin{proof}
-By \Cref{lem:treeraid}(b), every cell of $V(S_1) \cup \dots \cup V(S_{k-1})$ was visited at most $M_{\mathrm{epoch}}(k) < \ell_0 \le \ell(t_k)$ moves ago, so none has vacated. Only $\Tcore$ and the unvisited return of $S_k$ can hold free cells; summing via \Cref{lem:chebyshev} gives $O(K^2\sqrt{N})$.
+By \Cref{lem:treeraid}(b), every cell of $V(S_1) \cup \dots \cup V(S_{k-1})$ was visited at most $M_{\mathrm{epoch}}(k) < \ell_0 \le \ell(t_k)$ steps ago, so none has vacated. Only $\Tcore$ and the unvisited return of $S_k$ can hold free cells; summing via \Cref{lem:chebyshev} gives $O(K^2\sqrt{N})$.
 \end{proof}
 
 After Pass~2 aligns the snake into one contiguous arc of $C_0$, all remaining unoccupied ribs form one contiguous arc strictly CCW-ahead of the head, so CCW raids expand into empty space without crossing the body.
 
 \begin{lemma}[$2$-Pass Flush, Boundary-Rib Control, and Launch Advances]
 \label{lem:twopass}
-After Pass~$2$ ($\ell_{\mathrm{p2}}$ non-eating moves on $C_0$), the snake occupies one contiguous arc of $C_0$. During the ensuing epoch ($< 0.90\,\ell_0$ moves):
+After Pass~$2$ ($\ell_{\mathrm{p2}}$ non-eating steps on $C_0$), the snake occupies one contiguous arc of $C_0$. During the ensuing epoch ($< 0.90\,\ell_0$ steps):
 \textup{(a)}~only the launch rib $i_{\mathrm{head}}$ ($\le 2D$ free cells) and moving tail rib $i_{\mathrm{tail}}(k)$ ($\le 4D$ free cells) are partially occupied, adding $\le O(K^2\sqrt{N}/f_0)$ abort probability over $K$ raids and no collisions;
-\textup{(b)}~after Raid~$k$, advancing along $C(\Tmaster \setminus U_k)$ to the next launch cell costs $O(k D + \mu^2) = O(k\sqrt{N})$ moves (total $O(K^2\sqrt{N})$ over $K$ raids).
+\textup{(b)}~after Raid~$k$, advancing along $C(\Tmaster \setminus U_k)$ to the next launch cell costs $O(k D + \mu^2) = O(k\sqrt{N})$ steps (total $O(K^2\sqrt{N})$ over $K$ raids).
 \end{lemma}
 \begin{proof}[Proof of \textup{(a)} (Part~\textup{(b)} in \Cref{app:upper})]
-By \texttt{mixed\us flush\us all\us in\us cycle}, $\ell_{\mathrm{p2}}$ non-eating steps move all $\ell_0$ cells onto a single contiguous interval of $C_0$. Since $C_0$ traverses the $P$ interior ribs in monotone CCW order, advancing the tail up to $0.90\,\ell_0$ steps vacates ribs smoothly in CCW order; any raid touching $i_{\mathrm{tail}}(k)$ aborts cleanly into a flush (probability $\sum_{k=1}^K O(K\sqrt{N}/f_0) = O(K^2\sqrt{N}/f_0)$). For Part~(b), an upward-step injection on rib heights bounds the total number of launch-blocking ribs globally by $2k+6$.
+By \texttt{mixed\us flush\us all\us in\us cycle}, $\ell_{\mathrm{p2}}$ non-eating steps place all $\ell_0$ cells onto a single contiguous interval of $C_0$. Since $C_0$ traverses the $P$ interior ribs in monotone CCW order, advancing the tail up to $0.90\,\ell_0$ steps vacates ribs smoothly in CCW order; any raid touching $i_{\mathrm{tail}}(k)$ aborts cleanly into a flush (probability $\sum_{k=1}^K O(K\sqrt{N}/f_0) = O(K^2\sqrt{N}/f_0)$). For Part~(b), an upward-step injection on rib heights bounds the total number of launch-blocking ribs globally by $2k+6$.
 \end{proof}
 
 \begin{theorem}[Deterministic Safety Across All Phases via $\Trescue$]
 \label{thm:rescue}
-Equip \Cref{alg:treeraid} with: \textup{(i)}~$F_{\mathrm{switch}} \ge 24|V(\Tcore)|$ checked after every apple in every phase; and \textup{(ii)}~on every step along $C_{\mathrm{out}} = C(\Tmaster \setminus U_k)$ while $U_k \setminus V(\Tcore) \ne \emptyset$ (launch advances and Pass~1), check $f_{\mathrm{outside}} \le 1$ in $O(1)$ time, switching immediately to $C(\Trescue)$ for $\Trescue := (\Tmaster \setminus U_k) \cup \bigcup_{i=1}^k S_i$ and re-enabling $e_{\mathrm{bridge}}$ (plus $\Tcore$'s internal edges) upon reaching the East-facing quadrant of $(y_0, c_{\mathrm{spine}}-1)$, continuing on $C(\Trescue \cup \Tcore)$ to $\ell = N$. Then $\Pr(\mathrm{win}) = 1$ identically (no failing sample paths), and expected moves increase by $o(1)$.
+Equip \Cref{alg:treeraid} with: \textup{(i)}~$F_{\mathrm{switch}} \ge 24|V(\Tcore)|$ checked after every apple in every phase; and \textup{(ii)}~on every step along $C_{\mathrm{out}} = C(\Tmaster \setminus U_k)$ while $U_k \setminus V(\Tcore) \ne \emptyset$ (launch advances and Pass~1), check $f_{\mathrm{outside}} \le 1$ in $O(1)$ time, switching immediately to $C(\Trescue)$ for $\Trescue := (\Tmaster \setminus U_k) \cup \bigcup_{i=1}^k S_i$ and re-enabling $e_{\mathrm{bridge}}$ (plus $\Tcore$'s internal edges) upon reaching the East-facing quadrant of $(y_0, c_{\mathrm{spine}}-1)$, continuing on $C(\Trescue \cup \Tcore)$ to $\ell = N$. Then $\Pr(\mathrm{win}) = 1$ identically (no failing sample paths), and expected steps increase by $o(1)$.
 \end{theorem}
 \begin{proof}
 \emph{1. Collision-freedom.} Warm-up and Endgame trace $C(\Tmaster)$. All $C_0$ phases run only while $f > F_{\mathrm{switch}} \ge 24|V(\Tcore)|$, leaving $\ge 20|V(\Tcore)|$ free cells on $C_0$. Raids are collision-free by \Cref{lem:treeraid}(a), and locking prior launch blocks keeps every $b_{\mathrm{L}}(i) \in V(\Tmaster \setminus U_k)$. On $C_{\mathrm{out}}$, $f_{\mathrm{outside}}$ equals the exact free gap ahead of the head before the oldest body cell on $C_{\mathrm{out}}$; checking $f_{\mathrm{outside}} \le 1$ fires with $\ge 1$ free cell still ahead, preventing both collision on $C_{\mathrm{out}}$ and any full lap reaching a non-empty $S_j$.
 
 \emph{2. $\Trescue$ completion.} At epoch start the body lay in monotone cyclic order on $C_0$, which agrees with $C(\Trescue)$ outside $S_1, \dots, S_k$; every subsequent step moved forward in $C(\Trescue)$ with $\mathrm{occ}(\Tcore) = 0$. Thus $C(\Trescue)$ is a spanning cycle of $\Gblocks \setminus \Tcore$ (\Cref{sec:lean}, \texttt{pass1\us rescue\us theorem}) holding the entire body in monotone order, making collision impossible even at full occupancy (\texttt{full\us length\us steps\us into\us tail}). Within $< N$ steps the head reaches $(y_0, c_{\mathrm{spine}}-1)$ and grafts empty $\Tcore$ into the full $4m^2$-cell cycle $C(\Trescue \cup \Tcore)$ (\texttt{pass1\us rescue\us and\us core\us graft}).
 
-\emph{3. $o(1)$ expected overhead.} While on $C_{\mathrm{out}}$, empty $\Tcore$ supplies $c_0 := 4|V(\Tcore)| = \Omega(\sqrt{N})$ free cells strictly off $C_{\mathrm{out}}$. Any apple spawning in $\Tcore$ ends eating on $C_{\mathrm{out}}$ so Pass~1 finishes cleanly. Reaching $f_{\mathrm{outside}} \le 1$ from $4|U_k| \le 0.05\,f_0$ requires $q \ge \lceil 0.90\,f_0 \rceil$ consecutive misses of $\Tcore$, so for $f_0 \ge 10$,
+\emph{3. $o(1)$ expected overhead.} While on $C_{\mathrm{out}}$, empty $\Tcore$ supplies $c_0 := 4|V(\Tcore)| = \Omega(\sqrt{N})$ free cells strictly off $C_{\mathrm{out}}$. Any apple spawning in $\Tcore$ ends eating on $C_{\mathrm{out}}$ so Pass~1 finishes cleanly. Reaching $f_{\mathrm{outside}} \le 1$ from $4|U_k| \le 0.05\,f_0$ requires $q \ge \lceil 0.90\,f_0 \rceil$ consecutive misses of $\Tcore$, so for $f_0 \ge 25$ (automatic since $f_0 > F_{\mathrm{switch}} \ge 24|V(\Tcore)|$),
 \[
   \Pr(\Trescue\text{ triggers}) \le \prod_{r=0}^{q-1} \left(1 - \frac{c_0}{f_0 - r}\right)
-  \le \exp\!\left(-c_0 \ln\!\frac{f_0 + 1}{0.10\,f_0 + 1}\right) \le e^{-2 c_0} = e^{-\Omega(\sqrt{N})}.
+  \le \exp\!\left(-c_0 \ln\!\frac{f_0 + 1}{0.10\,f_0 + 1}\right) \le e^{-2 c_0} = e^{-\Omega(\sqrt{N})},
 \]
-With $\le N$ epochs and $\le N^2$ post-rescue steps, expected overhead is $\le N^3 e^{-\Omega(\sqrt{N})} = o(1)$.
+verified directly in Lean~4 (\texttt{rescue\us tail\us exp\us bound}). With $\le N$ epochs and $\le N^2$ post-rescue steps, expected overhead is $\le N^3 e^{-\Omega(\sqrt{N})} = o(1)$.
 \end{proof}
 
 \begin{theorem}[Main Upper Bound]
@@ -221,13 +221,13 @@ With $\le N$ epochs and $\le N^2$ post-rescue steps, expected overhead is $\le N
 With $\mu = \lceil \epsilon N^{1/4} \rceil + 2$, $L_{\mathrm{warm}} = \lceil (4/\epsilon^2)\sqrt{N} \rceil$, $F_{\mathrm{switch}} = \max\{\lceil 0.6\,N^{5/6} \rceil,\allowbreak 24|V(\Tcore)|\}$, $c_U = 0.05$, and $K(\ell_0, f_0) := \lfloor \epsilon \min(\sqrt{\ell_0}, \sqrt{f_0})/N^{1/4} \rfloor$ for sufficiently small $\epsilon > 0$, \Cref{alg:treeraid} wins on every sample path and satisfies $\E[M(N)] = O(N^{7/4})$.
 \end{theorem}
 \begin{proof}
-We sum across four phases. \textbf{Phase~1} ($\ell \le L_{\mathrm{warm}}$) eats $O(\sqrt{N})$ apples on $C(\Tmaster)$ in $O(N^{3/2})$ moves. In \textbf{Phases~2--3} ($\ell > L_{\mathrm{warm}}, f > F_{\mathrm{switch}}$), let $m_0 := \min(\ell_0, f_0)$, so $K \ge 2$ and $K^2\sqrt{N} \le \epsilon^2 m_0$. For small $\epsilon > 0$, both deterministic budgets hold by Lemmas~\ref{lem:chebyshev} and~\ref{lem:twopass}(b): $M_{\mathrm{epoch}} = O(K^2\sqrt{N}) = O(\epsilon^2 m_0) < 0.90\,\ell_0$ and $4|U_K| = O(\epsilon^2 m_0) \le 0.05\,f_0$. An epoch can therefore abort early only via five events, each $< \frac{1}{10}$:
+We sum across four phases. \textbf{Phase~1} ($\ell \le L_{\mathrm{warm}}$) eats $O(\sqrt{N})$ apples on $C(\Tmaster)$ in $O(N^{3/2})$ steps. In \textbf{Phases~2--3} ($\ell > L_{\mathrm{warm}}, f > F_{\mathrm{switch}}$), let $m_0 := \min(\ell_0, f_0)$, so $K \ge 2$ and $K^2\sqrt{N} \le \epsilon^2 m_0$. For small $\epsilon > 0$, both deterministic budgets hold by Lemmas~\ref{lem:chebyshev} and~\ref{lem:twopass}(b): $M_{\mathrm{epoch}} = O(K^2\sqrt{N}) = O(\epsilon^2 m_0) < 0.90\,\ell_0$ and $4|U_K| = O(\epsilon^2 m_0) \le 0.05\,f_0$. An epoch can therefore abort early only via five events, each $< \frac{1}{10}$:
 (i)~free targets in $U_k$ (\Cref{lem:shielding}): $O(K^2\sqrt{N}/f_0)$;
 (ii)~static exclusions ($\Gouter \cup \Tcore \cup C_{\mathrm{corn}}$): $O(K\sqrt{N}/f_0) = O(\epsilon N^{1/4}/\sqrt{f_0})$ since $f_0 > N^{5/6}$;
 (iii)~ceiling bands within $K$ blocks of $\Gouter$: $O(K^2\sqrt{N}/f_0)$;
 (iv)~boundary-rib body hits (\Cref{lem:twopass}(a)): $O(K^2\sqrt{N}/f_0)$;
-(v)~bonus apples during $M_{\mathrm{epoch}}$ moves: $\le M_{\mathrm{epoch}}/(f_0 - K) = O(\epsilon^2 m_0/f_0)$.
-By a union bound, all $K$ raids finish with probability $\ge \frac{1}{2}$, yielding $\E[\Delta\ell \mid \mathcal{F}_{t_0}] = \Omega(\sqrt{m_0}/N^{1/4})$ per $O(N)$-move epoch. Since $\Delta\ell \le K \ll m_0$, the potential $\Phi(\ell) := C \sum_{j=\ell}^{N-F_{\mathrm{switch}}} N^{5/4}/\sqrt{\min(j, N-j)}$ satisfies $\E[\Phi(\ell_0) - \Phi(\ell_1) \mid \mathcal{F}_{t_0}] \ge \E[M_{\mathrm{epoch}} \mid \mathcal{F}_{t_0}]$, giving $\E[M_{2,3}] \le \Phi(L_{\mathrm{warm}}) = O(N^{7/4})$. Finally, \textbf{Phase~4} ($f \le F_{\mathrm{switch}}$) flushes once ($O(N)$), takes $\le N$ moves to align on $C(\Tmaster)$, and eats the last $f$ apples in expected $\sum_{f=1}^{F_{\mathrm{switch}}} (f+1)/2 = O(F_{\mathrm{switch}}^2) = O(N^{5/3})$ moves.
+(v)~bonus apples during $M_{\mathrm{epoch}}$ steps: $\le M_{\mathrm{epoch}}/(f_0 - K) = O(\epsilon^2 m_0/f_0)$.
+By a union bound, all $K$ raids finish with probability $\ge \frac{1}{2}$, yielding $\E[\Delta\ell \mid \mathcal{F}_{t_0}] = \Omega(\sqrt{m_0}/N^{1/4})$ per $O(N)$-step epoch. Since $\Delta\ell \le K \ll m_0$, the potential $\Phi(\ell) := C \sum_{j=\ell}^{N-F_{\mathrm{switch}}} N^{5/4}/\sqrt{\min(j, N-j)}$ satisfies $\E[\Phi(\ell_0) - \Phi(\ell_1) \mid \mathcal{F}_{t_0}] \ge \E[M_{\mathrm{epoch}} \mid \mathcal{F}_{t_0}]$, giving $\E[M_{2,3}] \le \Phi(L_{\mathrm{warm}}) = O(N^{7/4})$. Finally, \textbf{Phase~4} ($f \le F_{\mathrm{switch}}$) flushes once ($O(N)$), takes $\le N$ steps to align on $C(\Tmaster)$, and eats the last $f$ apples in expected $\sum_{f=1}^{F_{\mathrm{switch}}} (f+1)/2 = O(F_{\mathrm{switch}}^2) = O(N^{5/3})$ steps.
 \end{proof}
 
 % ==============================================================================
@@ -238,7 +238,7 @@ Why not replace the single interior bar ($R=1$, rib depth $D = \Theta(\sqrt{N})$
 
 \begin{theorem}[Annulus Menger-Cut Obstruction]
 \label{thm:annulus}
-Let $\Touter, \Tcore \subset \Gblocks$ be vertex-disjoint trees with $\Touter$ containing the grid border and $\mathcal{A} := V(\Gblocks) \setminus V(\Touter \cup \Tcore)$ a single $4$-connected annulus of size $|\mathcal{A}| \ge c_{\mathcal{A}} M_{\mathrm{blk}}$, partitioned into cyclically ordered ribs of length $\le D \le m$ from $\Touter$ to $\Tcore$. Consider an epoch of $< 0.90\,\ell$ moves at $\ell, f = \Theta(N)$ starting with $\mathcal{A}$ unoccupied, where each raid~$j$ routes sequentially from $a_{j-1}$'s rib (or a fixed base arc) to $a_j$ via a simple path in $\mathcal{A}$ touching $\Tcore$ whose visited blocks stay occupied. Even with adaptive CW/CCW choice, $K$ raids succeed with probability $\ge 1/2$ only if $K = O(\sqrt{D}) = O(N^{1/4})$.
+Let $\Touter, \Tcore \subset \Gblocks$ be vertex-disjoint trees with $\Touter$ containing the grid border and $\mathcal{A} := V(\Gblocks) \setminus V(\Touter \cup \Tcore)$ a single $4$-connected annulus of size $|\mathcal{A}| \ge c_{\mathcal{A}} M_{\mathrm{blk}}$, partitioned into cyclically ordered ribs of length $\le D \le m$ from $\Touter$ to $\Tcore$. Consider an epoch of $< 0.90\,\ell$ steps at $\ell, f = \Theta(N)$ starting with $\mathcal{A}$ unoccupied, where each raid~$j$ routes sequentially from $a_{j-1}$'s rib (or a fixed base arc) to $a_j$ via a simple path in $\mathcal{A}$ touching $\Tcore$ whose visited blocks stay occupied. Even with adaptive CW/CCW choice, $K$ raids succeed with probability $\ge 1/2$ only if $K = O(\sqrt{D}) = O(N^{1/4})$.
 \end{theorem}
 \begin{proof}
 Partition $\mathcal{A}$'s ribs into four contiguous arcs $\mathcal{A}_1, \dots, \mathcal{A}_4$ of size $\ge \frac{c_{\mathcal{A}}}{5} M_{\mathrm{blk}}$ each (\Cref{fig:barriers}(a)), and set $h := \lfloor \frac{c_{\mathcal{A}}^2}{120} K \rfloor$. Whenever an apple $a_j$ ($j \le \lfloor K/2 \rfloor$) lands in $\mathcal{A}_1$ or $\mathcal{A}_3$ at depth $d_j \le h$ from $\Touter$, Raid~$j$'s occupied path plus the $(d_j-1)$-block rib prefix to $\Touter$ forms a radial cut joining $\Tcore$ to $\Touter$ with $< h$ free blocks; by Menger's theorem~\cite{menger1927kurventheorie}, fewer than $h$ subsequent disjoint paths can cross it. Every rib has fraction $\ge h/D$ at depth $\le h$, so if $K \ge C\sqrt{D}$ then $K(h/D) = \Theta(K^2/D)$ is large and with probability $\ge 7/8$ both opposite arcs $\mathcal{A}_1, \mathcal{A}_3$ acquire cuts of capacity $< h$, separating $\mathcal{C}' \supseteq \mathcal{A}_2$ from $\mathcal{C}'' \supseteq \mathcal{A}_4$ with combined capacity $< 2h \le \frac{c_{\mathcal{A}}^2}{60} K$. Since each component captures each remaining apple with probability $p \ge \frac{c_{\mathcal{A}}}{6}$, consecutive $\mathcal{C}' \leftrightarrow \mathcal{C}''$ transitions over the remaining $\lceil K/2 \rceil$ apples have mean $\ge \frac{c_{\mathcal{A}}^2}{40} K$ and exceed $2h$ with high probability, severing $\mathcal{A}$.
@@ -263,7 +263,7 @@ whenever $K \gg N^{1/4}$ (and $R$ cancels completely in the union across bands).
 \label{prop:k33}
 At $\ell, f = \Theta(N)$, four further variations likewise fail to beat $O(N^{7/4})$:
 \begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]\normalfont
-  \item \textbf{Multi-arena highways ($B \ge 3$ sub-arenas $\Omega_1,\dots,\Omega_B$):} Routing via $C(\Tmaster \setminus U)$ sweeps $\Omega(N)$ rib cells between sub-arenas; a single-portal detached highway tree allows $\le 2$ passes per $\Theta(N)$-move coil; three vertex-disjoint pass segments $\Pi_1,\Pi_2,\Pi_3$ each keeping a $4$-neighbor in three pocket-free residual sub-arenas $\Omega'_1,\Omega'_2,\Omega'_3$ form a $K_{3,3}$ minor in $\Gcells$ (\Cref{fig:barriers}(b), contradicting Kuratowski--Wagner~\cite{kuratowski1930courbes,wagner1937eigenschaft}); and a static $K$-lane corridor forfeits $\Omega(K\sqrt{N})$ cells, capping $K = O(N^{1/4})$.
+  \item \textbf{Multi-arena highways ($B \ge 3$ sub-arenas $\Omega_1,\dots,\Omega_B$):} Routing via $C(\Tmaster \setminus U)$ sweeps $\Omega(N)$ rib cells between sub-arenas; a single-portal detached highway tree allows $\le 2$ passes per $\Theta(N)$-step coil; three vertex-disjoint pass segments $\Pi_1,\Pi_2,\Pi_3$ each keeping a $4$-neighbor in three pocket-free residual sub-arenas $\Omega'_1,\Omega'_2,\Omega'_3$ form a $K_{3,3}$ minor in $\Gcells$ (\Cref{fig:barriers}(b), contradicting Kuratowski--Wagner~\cite{kuratowski1930courbes,wagner1937eigenschaft}); and a static $K$-lane corridor forfeits $\Omega(K\sqrt{N})$ cells, capping $K = O(N^{1/4})$.
   \item \textbf{Valley-bridging in $R = 1$:} Bridging inter-spike valleys of width $\le W$ without hanging $\mathrm{ch}(\cdot)$ chains either leaves $\Omega(k)$ deep valleys unbridged ($W \le m/(4k)$) or seals $\Omega(N)$ unreachable pocket cells ($W > m/(4k)$).
   \item \textbf{Chordal tip-to-tip $2\times 2$-block trees:} Growing an unbranched block path tip-to-tip from a wall midpoint $p_0$ inside an empty $m_\Omega \times m_\Omega$ square ($m_\Omega = \Theta(\sqrt{N})$) where paths to the central third stay inside that slab (e.g.\ axis-monotone/bounding-box routing) severs the arena once $K \gg N^{1/4}$. Unrestricted boundary-avoiding tip-to-tip paths form the open frontier of \Cref{conj:dichotomy}.
 \end{enumerate}
@@ -278,7 +278,7 @@ At $\ell, f = \Theta(N)$, four further variations likewise fail to beat $O(N^{7/
 Every online Snake strategy $\pi$ satisfies $\E[M_\pi(N)] = \Omega(N^{3/2})$.
 \end{theorem}
 \begin{proof}
-At every $\ell \in [N/4, 3N/4]$ ($f \ge N/4$), the $L_1$-ball of radius $r = \lfloor \sqrt{N}/5 \rfloor$ around the head holds $2r^2 + 2r + 1 \le \frac{1}{8}N \le \frac{1}{2}f$ cells (for $N \ge 100$), so each of $N/2$ apples spawns at distance $> r$ with probability $\ge \frac{1}{2}$, costing $\ge \frac{1}{20} N^{3/2}$.
+At every $\ell \in [N/4, 3N/4]$ ($f \ge N/4$), the $L_1$-ball of radius $r = \lfloor \sqrt{N}/5 \rfloor$ around the head holds $2r^2 + 2r + 1 \le \frac{1}{8}N \le \frac{1}{2}f$ cells (for $N \ge 104$, hence every even $n \ge 12$; verified in Lean~4 as \texttt{l1Ball\us card} and \texttt{l1Ball\us le\us eighth}), so each of $N/2$ apples spawns at distance $> r$ with probability $\ge \frac{1}{2}$, costing $\ge \frac{1}{20} N^{3/2}$.
 \end{proof}
 
 \subsection{Elementary \texorpdfstring{$\Omega(N^{5/3})$}{Omega(N\textasciicircum(5/3))} Bound for Pocket-Free Raid-and-Flush}
@@ -286,9 +286,9 @@ For $U \subseteq \Z^2$ and $\Omega = V(\Gcells) \setminus U$, write $\partial_\O
 
 \begin{definition}[Short-Epoch Pocket-Free Foliated Raid-and-Flush $\SPF(\alpha, \beta)$]
 \label{def:spf}
-A strategy $\pi \in \SPF(\alpha, \beta)$ ($\alpha \in (0, \frac{1}{4}], \beta \in (0, 1]$) operates during $\ell \in [\frac{1}{2}N, \frac{3}{4}N]$ in epochs separated by apple-oblivious flushes of $\ge \beta\ell$ moves, where each epoch:
+A strategy $\pi \in \SPF(\alpha, \beta)$ ($\alpha \in (0, \frac{1}{4}], \beta \in (0, 1]$) operates during $\ell \in [\frac{1}{2}N, \frac{3}{4}N]$ in epochs separated by apple-oblivious flushes of $\ge \beta\ell$ steps, where each epoch:
 \textup{(1)}~starts from an $8$-connected $U_0 \supseteq (\Z^2 \setminus V(\Gcells)) \cup B(t_0)$ whose $4$-connected complement $\Omega_0 = V(\Gcells) \setminus U_0$ satisfies $|\Omega_0| \ge \alpha N$ and $|\partial_{\Omega_0} U_0| \le 10^{-3} N^{2/3}$, partitioned into four cyclically ordered $4$-connected quadrants $\mathcal{I}_1,\dots,\mathcal{I}_4$ of size $\ge \frac{\alpha}{5} N$ separated by dividers $\mathcal{D}_0 \subseteq \Omega_0$ ($|\mathcal{D}_0| \le 10^{-3} N^{2/3}$);
-\textup{(2)}~runs for $\le T := \lfloor 10^{-7} N \rfloor$ raid moves; and
+\textup{(2)}~runs for $\le T := \lfloor 10^{-7} N \rfloor$ raid steps; and
 \textup{(3)}~routes each raid $\gamma_k$ from $\partial_{\Omega_{k-1}} U_{k-1} \cap \mathcal{I}_{q_k}$ to $a_k$ across the entire boundary $\partial_{\Omega_{k-1}} U_{k-1} \cap \mathcal{I}_{q'}$ of every intermediate quadrant (CCW or CW), setting $U_k = U_{k-1} \cup (V(\gamma_k) \cap \Omega_{k-1})$ while keeping $\Omega_k$ $4$-connected and $U_k$ $8$-connected.
 \end{definition}
 
@@ -308,16 +308,16 @@ Both $\Omega_0$ and $U_0$ exceed $|3Q_{a,b}| = 9s^2$, so both connect from $Q_{a
 \label{thm:lb53}
 For every $\pi \in \SPF(\frac{1}{8}, \frac{1}{2})$ and all even $n$ with $N = n^2 \ge 10^{13}$, $\E[M_\pi(N)] \ge 10^{-6}\,N^{5/3}$.
 \end{theorem}
-\noindent\emph{Proof idea (\Cref{fig:lower_bound}).} An apple-oblivious flush of length $M_{\mathrm{fl}}$ eats $\le 1 + \frac{8}{N}\E[M_{\mathrm{fl}}]$ expected apples. For raid apples, tile $\Z^2$ by $s \times s$ squares with $s = \Theta(N^{1/3})$ and $K_1 = \Theta(N^{1/3})$. \Cref{lem:shells} (plus a $5Q$ shell exclusion for squares near $\mathcal{D}_0$) shows almost all of every quadrant consists of \emph{pure} single-quadrant squares. During the first $K_1$ raids, Chernoff concentration places $\ge 4N^{1/3}$ pairwise well-separated ($L_1$-distance $\ge s+1$) hit squares in each quadrant; in $\le T$ moves fewer than $2N^{1/3}$ squares can be buried, leaving $\ge 2N^{1/3}$ active boundary squares per quadrant. Over the next $K_1$ raids, $\Omega(N^{1/3})$ apples land in the opposite quadrant; either CCW or CW boundary-following visits all $\ge 2N^{1/3}$ active squares in an intermediate quadrant, costing $\Omega(N^{2/3})$ per raid and exceeding $T$ moves. Thus each $\Omega(N)$-move epoch eats $O(N^{1/3})$ expected apples, giving $\Omega(N^{5/3})$ over $\ell \in [\frac{1}{2}N, \frac{3}{4}N]$.
+\noindent\emph{Proof idea (\Cref{fig:lower_bound}).} An apple-oblivious flush of length $M_{\mathrm{fl}}$ eats $\le 1 + \frac{8}{N}\E[M_{\mathrm{fl}}]$ expected apples. For raid apples, tile $\Z^2$ by $s \times s$ squares with $s = \Theta(N^{1/3})$ and $K_1 = \Theta(N^{1/3})$. \Cref{lem:shells} (plus a $5Q$ shell exclusion for squares near $\mathcal{D}_0$) shows almost all of every quadrant consists of \emph{pure} single-quadrant squares. During the first $K_1$ raids, Chernoff concentration places $\ge 4N^{1/3}$ pairwise well-separated ($L_1$-distance $\ge s+1$) hit squares in each quadrant; in $\le T$ steps fewer than $2N^{1/3}$ squares can be buried, leaving $\ge 2N^{1/3}$ active boundary squares per quadrant. Over the next $K_1$ raids, $\Omega(N^{1/3})$ apples land in the opposite quadrant; either CCW or CW boundary-following visits all $\ge 2N^{1/3}$ active squares in an intermediate quadrant, costing $\Omega(N^{2/3})$ per raid and exceeding $T$ steps. Thus each $\Omega(N)$-step epoch eats $O(N^{1/3})$ expected apples, giving $\Omega(N^{5/3})$ over $\ell \in [\frac{1}{2}N, \frac{3}{4}N]$.
 
 \subsection{Toward an Unconditional Super-\texorpdfstring{$N^{3/2}$}{N\textasciicircum(3/2)} Lower Bound}
 
 \begin{lemma}[Front-Body Pocket Persistence]
 \label{lem:pocket}
-For any strategy $\pi$ at an eating step $t$ with $\ell(t) \in [\frac{1}{2}N, \frac{3}{4}N]$, let $L := \lfloor N/4 \rfloor$, let $B_L(t)$ be the front $L$ body cells (head $p_t$), and let $\mathcal{P}(t)$ be the free cells disconnected from $p_t$ in $\Gcells \setminus (B_L(t) \setminus \{p_t\})$. If the next apple lands in $\mathcal{P}(t)$, eating it takes $\ge L - 1$ moves.
+For any strategy $\pi$ at an eating step $t$ with $\ell(t) \in [\frac{1}{2}N, \frac{3}{4}N]$, let $L := \lfloor N/4 \rfloor$, let $B_L(t)$ be the front $L$ body cells (head $p_t$), and let $\mathcal{P}(t)$ be the free cells disconnected from $p_t$ in $\Gcells \setminus (B_L(t) \setminus \{p_t\})$. If the next apple lands in $\mathcal{P}(t)$, eating it takes $\ge L - 1$ steps.
 \end{lemma}
 \begin{proof}
-For the next $L - 2$ non-eating moves, every cell of $B_L(t) \setminus \{p_t\}$ remains at index $\le 2L - 3 < \ell(t)$ behind the head and stays occupied, confining the head to its component.
+For the next $L - 2$ non-eating steps, every cell of $B_L(t) \setminus \{p_t\}$ remains at index $\le 2L - 3 < \ell(t)$ behind the head and stays occupied, confining the head to its component.
 \end{proof}
 
 Pocket counting alone cannot yield an unconditional super-$N^{3/2}$ bound because an unbranched interior simple arc with clearance $\ge 2$ from itself and $\partial\Gcells$ creates no pockets ($\mathcal{P}(t)=\emptyset$). Closing this gap reduces directly to one geometric dichotomy:
@@ -336,15 +336,15 @@ For any $\delta \in (0, \frac{1}{2}]$, \Cref{conj:dichotomy} implies every guara
 \end{theorem}
 
 % ==============================================================================
-\section{Machine-Verified Safety Kernel in Lean~4}
+\section{Machine-Verified Safety Kernel and Deterministic Bounds in Lean~4}
 \label{sec:lean}
 
-We formalized the \emph{static combinatorial safety kernel} in standalone Lean~4 (\texttt{v4.16.0}, zero Mathlib, no \texttt{sorry}, \texttt{admit}, or custom axioms; \texttt{\#print axioms} depends only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound})~\cite{moura2021lean4}. The $5{,}133$-line package (\texttt{lean/}, \Cref{tab:lean}) compiles cleanly via \texttt{lake build} with zero warnings.
+We formalized the \emph{static combinatorial safety kernel} and key \emph{deterministic geometric/analytic bounds} in Lean~4 (\texttt{v4.16.0}, with Mathlib4 for \texttt{Bounds.lean} and zero external dependencies in the four core safety modules; no \texttt{sorry}, \texttt{admit}, or custom axioms; \texttt{\#print axioms} depends only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound})~\cite{moura2021lean4}. The $6{,}548$-line package (\texttt{lean/}, \Cref{tab:lean}) compiles cleanly via \texttt{lake build} with zero warnings.
 
 \begin{table}[tbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\caption{\textbf{Lean~4 Combinatorial Safety Kernel (\texttt{lean/SnakeProof/}, $5{,}133$ lines incl.\ $4$-line root).}}
+\caption{\textbf{Lean~4 Formalization (\texttt{lean/SnakeProof/}, $6{,}548$ lines incl.\ $5$-line root).}}
 \label{tab:lean}
 \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{10.8cm}@{}}
 \toprule
@@ -354,69 +354,71 @@ Module & Lines & Verified Invariants \& Headline Theorems \\
 \texttt{TreeCycle.lean} & 1,421 & Orbit-to-\texttt{SimpleCycle} bridge, leaf-peeling $4k$-cycle induction (\texttt{ParentTreeSpec.\allowbreak induces\us isCycle}), $(4|S|{+}1)$-step raid splicing (\texttt{raid\us detour\us splicing}, \Cref{lem:treeraid}(a)). \\
 \texttt{GridMaster.lean} & 1,228 & Concrete $\mathrm{Fin}\,m \times \mathrm{Fin}\,m$ master tree (\texttt{masterRibTree}), Manhattan-$1$ legality, unique $e_{\mathrm{bridge}}$, pruned $C(\Tmaster \setminus U)$ and full $4m^2$ cycle (\texttt{master\us complement\us cycle}). \\
 \texttt{Rescue.lean} & 1,612 & Arbitrary-schedule \texttt{MonotoneOnCycle} safety (incl.\ full-length tail step), mixed-schedule flush (\texttt{mixed\us flush\us all\us in\us cycle}), end-to-end $\Trescue$ + core graft (\texttt{pass1\us rescue\us and\us core\us graft}). \\
+\texttt{Bounds.lean} & 1,414 & Mathlib4-backed deterministic bounds: Chebyshev-$k$ envelope rib-convexity \& $(4/3)k^3$ count (\texttt{chebyshevEnvelope\us ribConvex}, \texttt{chebyshevEnvelope\us card\us real}, \Cref{lem:chebyshev}), upward-step dilation injection (\texttt{upward\us steps\us after\us k\us raids}, \Cref{lem:twopass}(b)), $\Trescue$ exponential tail (\texttt{rescue\us tail\us exp\us bound}, \Cref{thm:rescue}), exact $L_1$-ball size \& $\le N/8$ bound (\texttt{l1Ball\us card}, \texttt{l1Ball\us le\us eighth}, \Cref{thm:lb32}), and concentric-shell $9$-cover double counting (\texttt{concentric\us shell\us mixed\us bound}, \Cref{lem:shells}). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Scope boundary.}
-Lean verifies the static graph/cycle/splicing and abstract cyclic-trajectory invariants above; the operational bridge connecting procedural \textsc{BuildTreeRaid} execution and live \texttt{MonotoneOnCycle} state to those hypotheses, plus all probabilistic move bounds (\Cref{sec:upper,sec:barriers,sec:lower}), are proved on paper.
+Lean verifies the static graph/cycle/splicing invariants, abstract cyclic-trajectory/rescue safety, and the deterministic geometric/analytic inequalities listed above; the operational bridge connecting procedural \textsc{BuildTreeRaid} execution and live \texttt{MonotoneOnCycle} state to those hypotheses, plus the probabilistic step bounds and Chernoff/Menger barrier arguments (\Cref{sec:upper,sec:barriers,sec:lower}), are proved on paper.
 
 % ==============================================================================
 \section{Experimental Evaluation}
 \label{sec:exp}
 
 \paragraph{Setup.}
-Six guaranteed-win C++20 strategies (\texttt{g++ 15.2.0 -O3 -march=native -fopenmp}) were evaluated in a single NUMA-pinned run on Socket~$0$ cores $0$--$7$ of a dual-socket Intel Xeon Gold~6154 @ 3.00\,GHz (\texttt{taskset -c 0-7}, $8$ threads). All five $O(1)$-per-move strategies share the exact-rules \texttt{UltraSnakeGame} engine (hard collision check per move, Lemire unbiased uniform apple placement); our DHCR-style reimplementation (\texttt{dhcr\_repair}) runs on \texttt{SnakeGame} with Kruskal DSU edge tracking (up to $n=256$ due to $O(N)$/apple planning). We test two Tree-Raid configurations: \textbf{2-Pass Structural} (\texttt{tree\_raid\_proved}, implementing all mechanisms of \Cref{alg:treeraid} with practical finite-$n$ constants $c_K=1.6$, $c_U=0.70$, $\mu = \min(\lfloor m/6 \rfloor, \lceil 0.50\,N^{1/4} \rceil + 2)$---so $\mu = 14 < K_{\max}+2$ at $n=512$, outside \Cref{lem:chebyshev}'s asymptotic margin while keeping \Cref{thm:rescue}'s win guarantee) and \textbf{Tuned} (\texttt{tree\_raid\_tuned}, dropping warm-up, dynamic $K$, length cap, and Pass~$2$, with $K_{\mathrm{cap}} = \max\{4, \mathrm{round}(2.5\,N^{1/4})\}$ and $\mu = \min(\lfloor m/6 \rfloor, \mathrm{round}(0.85\,N^{0.20}) + 2)$). Every trial won without collision, and a separate adversarial test suite (\texttt{make test}) forces apples ahead on $C_{\mathrm{out}}$ during Pass~1 and rescue ($96$ games across $n=12$--$48$, triggering $\Trescue$ $95$ times, $100\%$ won). Full multi-size and per-decile tables appear in \Cref{app:exp}.
+Six guaranteed-win C++20 strategies (\texttt{g++ 15.2.0 -O3 -march=native -fopenmp}) were evaluated in NUMA-pinned $8$-thread runs on a dual-socket Intel Xeon Gold~6154 @ 3.00\,GHz (\texttt{numactl --cpunodebind=0 --membind=0 taskset -c 0-7}; for the $4$-hour $n=1024$ Fixed Cycle run, NUMA-isolated Socket~$1$ cores $18$--$25$, pre-verified to $0.19\%$ cross-socket throughput parity at $n=1024$). All five $O(1)$-per-step strategies share the exact-rules \texttt{UltraSnakeGame} engine (hard collision check per step, Lemire unbiased uniform apple placement); our DHCR-style reimplementation (\texttt{dhcr\_repair}) runs on \texttt{SnakeGame} with Kruskal DSU edge tracking (up to $n=256$ due to $O(N)$/apple planning), and the unbounded-shortcut ablation (\texttt{cycle\_100}) runs through $n=512$. We test two Tree-Raid configurations: \textbf{2-Pass Structural} (\texttt{tree\_raid\_proved}, implementing all mechanisms of \Cref{alg:treeraid} with practical finite-$n$ constants $c_K=1.6$, $c_U=0.70$, $\mu = \min(\lfloor m/6 \rfloor, \lceil 0.50\,N^{1/4} \rceil + 2)$---so $\mu = 18 < K_{\max}+2$ at $n=1024$, outside \Cref{lem:chebyshev}'s asymptotic margin while keeping \Cref{thm:rescue}'s win guarantee) and \textbf{Tuned} (\texttt{tree\_raid\_tuned}, dropping warm-up, dynamic $K$, length cap, and Pass~$2$, with $K_{\mathrm{cap}} = \max\{4, \mathrm{round}(2.5\,N^{1/4})\}$ and $\mu = \min(\lfloor m/6 \rfloor, \mathrm{round}(0.85\,N^{0.20}) + 2)$). Every trial won without collision, and a separate adversarial test suite (\texttt{make test}) forces apples ahead on $C_{\mathrm{out}}$ during Pass~1 and rescue ($96$ games across $n=12$--$48$, triggering $\Trescue$ $95$ times, $100\%$ won). Full multi-size and per-decile tables appear in \Cref{app:exp}.
 
 \begin{table}[tbp]
 \centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\caption{\textbf{Headline Scaling and Wall-Clock Runtime Comparison (Intel Xeon Gold 6154, Socket~0 cores $0$--$7$, $8$ trials at max $n$, $100\%$ win rate).} Full $n = 32$--$512$ and $10$-decile breakdowns appear in \Cref{app:exp}.}
+\setlength{\tabcolsep}{2.0pt}
+\caption{\textbf{Headline Scaling and Wall-Clock Runtime Comparison (Intel Xeon Gold 6154, NUMA-pinned $8$ threads, $8$ trials at max $n$, $100\%$ win rate; $\hat{a}$ over final doubling $n/2{\to}n$).} Full $n = 32$--$1024$ and $10$-decile breakdowns appear in \Cref{app:exp}.}
 \label{tab:main}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Strategy & Max $n$ ($N$) & Mean Moves $\pm$ SE & $M/N^2$ & $\hat{a}$ ($n/2{\to}n$) & Wall (s/g) & vs.\ Fixed \\
+Strategy & Max $n$ ($N$) & Mean Steps $\pm$ SE & $M/N^2$ & $\hat{a}$ & Wall (s/g) & vs.\ Fixed \\
 \midrule
-Fixed Cycle~\cite{itai1982hamilton,gabriely2001spanning} & 512 (262k) & $17.192\text{B} \pm 8.11\text{M}$ & 0.2502 & 2.001 & $293.8 \pm 3.4$ & $1.00\times$ \\
-Unbounded Shortcuts ($100\%$) & 512 (262k) & $17.135\text{B} \pm 9.63\text{M}$ & 0.2493 & 2.001 & $288.5 \pm 2.6$ & $1.02\times$ \\
+Fixed Cycle~\cite{itai1982hamilton,gabriely2001spanning} & 1024 (1.05M) & $274.870\text{B} \pm 53.11\text{M}$ & 0.2500 & 2.000 & $14{,}610.9 \pm 132.9$ & $1.00\times$ \\
+Unbounded Shortcuts ($100\%$) & 512 (262k) & $17.135\text{B} \pm 9.63\text{M}$ & 0.2493 & 2.001 & $288.5 \pm 2.6$ & $1.02\times^\dagger$ \\
 DHCR-style Repair (our impl.) & 256 (65.5k) & $800.42\text{M} \pm 1.17\text{M}$ & 0.1864 & 1.988 & $39.06 \pm 0.05$ & $0.16\times^*$ \\
-Tapsell Cycle + $50\%$~\cite{tapsell2015nokia} & 512 (262k) & $8.583\text{B} \pm 5.30\text{M}$ & 0.1249 & 2.001 & $133.2 \pm 7.0$ & $2.21\times$ \\
-\textbf{Tree-Raid (2-Pass Structural)} & 512 (262k) & $7.560\text{B} \pm 11.41\text{M}$ & \textbf{0.1100} & \textbf{1.782} & $189.8 \pm 2.2$ & $1.55\times$ \\
-\textbf{Tree-Raid (Tuned)} & 512 (262k) & $5.081\text{B} \pm 6.51\text{M}$ & \textbf{0.0739} & \textbf{1.762} & $\mathbf{130.4 \pm 1.5}$ & $\mathbf{2.25\times}$ \\
+Tapsell Cycle + $50\%$~\cite{tapsell2015nokia} & 1024 (1.05M) & $137.373\text{B} \pm 25.51\text{M}$ & 0.1249 & 2.000 & $6{,}479.0 \pm 58.2$ & $2.26\times$ \\
+\textbf{Tree-Raid (2-Pass Structural)} & 1024 (1.05M) & $86.436\text{B} \pm 66.62\text{M}$ & \textbf{0.0786} & \textbf{1.758} & $6{,}532.9 \pm 15.7$ & $2.24\times$ \\
+\textbf{Tree-Raid (Tuned)} & 1024 (1.05M) & $56.974\text{B} \pm 60.46\text{M}$ & \textbf{0.0518} & \textbf{1.744} & $\mathbf{4{,}437.6 \pm 33.8}$ & $\mathbf{3.29\times}$ \\
 \bottomrule
-\multicolumn{7}{@{}l}{\scriptsize $^*$At $n=256$, DHCR-style takes $39.06\,\text{s}$ vs.\ $6.41\,\text{s}$ (Fixed Cycle) and $6.87\,\text{s}$ (Tuned Tree-Raid, $5.68\times$ faster).}
+\multicolumn{7}{@{}l}{\scriptsize $^*$At $n=256$: $39.06\,\text{s}$ vs.\ $6.41\,\text{s}$ (Fixed Cycle) and $6.87\,\text{s}$ (Tuned Tree-Raid, $5.68\times$ faster).}\\
+\multicolumn{7}{@{}l}{\scriptsize $^\dagger$At $n=512$: $288.5\,\text{s}$ vs.\ $293.8\,\text{s}$ (Fixed Cycle) and $130.4\,\text{s}$ (Tuned Tree-Raid, $2.21\times$ faster).}
 \end{tabular}
 \end{table}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_scaling_main.pdf}
-\caption{\textbf{Sub-Quadratic Scaling ($n = 32$ to $512$).} (a)~Normalized moves $M(N)/N^2$ ($\pm 1\,\mathrm{SE}$): all baselines plateau while both Tree-Raid variants decay continuously. (b)~Local scaling exponents $\hat{a}$ across four doublings drop smoothly toward $7/4 = 1.75$.}
+\caption{\textbf{Sub-Quadratic Scaling ($n = 32$ to $1024$).} (a)~Normalized steps $M(N)/N^2$ ($\pm 1\,\mathrm{SE}$): all baselines plateau while both Tree-Raid variants decay continuously through $1.05\text{M}$ cells ($0.0518\,N^2$). (b)~Local scaling exponents $\hat{a}$ across five doublings lock cleanly onto $7/4 = 1.75$ ($1.758$ Structural, $1.744$ Tuned).}
 \label{fig:scaling}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_deciles_runtime.pdf}
-\caption{\textbf{Decile Cost Profile and Relative Wall-Clock Runtime (Xeon Gold 6154).} (a)~At $n=512$, unbounded shortcuts mirror Fixed Cycle above $50\%$ fill and Tapsell's $50\%$ cutoff peaks at $115n$; Tree-Raid flattens $30$--$70\%$ fill to $35n$--$46n$ (Tuned). (b)~Single-game wall time normalized to Tapsell Cycle+$50\%$ ($\pm 1\,\mathrm{SE}$, annotated with absolute seconds): Tuned Tree-Raid plunges from $1.67\times$ to $0.98\times$ by $n=512$.}
+\caption{\textbf{Decile Cost Profile and Relative Wall-Clock Runtime (Xeon Gold 6154).} (a)~At $n=1024$, Tapsell's $50\%$ cutoff peaks at $231n$ while Tuned Tree-Raid flattens $30$--$70\%$ fill to $47n$--$62n$ ($4.2\times$--$4.6\times$ fewer steps/apple at $40$--$60\%$). (b)~Single-game wall time normalized to Tapsell Cycle+$50\%$ ($\pm 1\,\mathrm{SE}$, annotated with absolute minutes/seconds): Tuned Tree-Raid plunges from $1.67\times$ ($n=64$) to $0.98\times$ ($n=512$) and $0.68\times$ ($n=1024$, $74\,\text{min}$ vs.\ $108\,\text{min}$), while 2-Pass Structural reaches $1.01\times$ parity ($109\,\text{min}$).}
 \label{fig:deciles_runtime}
 \end{figure}
 
 \paragraph{Findings.}
-First, \Cref{fig:scaling} shows clean separation across four doublings: every baseline locks onto $\hat{a} \approx 2.00$, while both 2-Pass Structural ($\hat{a}=1.782$, $0.1100\,N^2$) and Tuned Tree-Raid ($\hat{a}=1.762$, $0.0739\,N^2$; mid-game $30$--$70\%$ deciles scaling at implied $\hat{a} \in [1.71, 1.74]$) approach $O(N^{7/4})$. (Part of the drop in $\hat{a}$ from $n=64$ to $512$ reflects finite-$n$ clamps on $F_{\mathrm{switch}}$ and $\mu$ relaxing into the asymptotic regime at $n=512$.) Second, \Cref{fig:deciles_runtime}(a) explains why Tapsell's $50\%$ shortcut cutoff is essential: continuing shortcuts past $50\%$ scatters skipped free cells behind the head and restores $0.249\,N^2$, whereas Tree-Raid harvests multiple apples per epoch throughout $30$--$70\%$ fill ($2.8\times$--$3.0\times$ fewer moves than Cycle+$50\%$ at $40$--$60\%$). Third, \Cref{fig:deciles_runtime}(b) and \Cref{tab:main} show that $O(1)$ per-move overhead translates into real wall-clock speed: at $n=512$, Tuned Tree-Raid ($130.4 \pm 1.5\,\text{s}$, $39.0\text{M}$ moves/s/core) beats Fixed Cycle ($2.25\times$), Unbounded Shortcuts ($2.21\times$), and DHCR-style ($5.68\times$ at $n=256$), reaching statistical parity and crossover with Tapsell Cycle+$50\%$ ($133.2 \pm 7.0\,\text{s}$, $t=0.40$). Across all $144$ Tree-Raid benchmark trials ($> 3.8 \times 10^6$ raids), both $\Trescue$ triggers and recorded geometric wall-follow/spur aborts were~$0$, with Tuned reaching $8.13$ raids/epoch and $4|U|/N = 7.84\%$ at $n=512$.
+First, \Cref{fig:scaling} shows clean separation across five doublings ($1{,}024\times$ growth in $N$): every baseline locks onto $\hat{a} \approx 2.00$, while both 2-Pass Structural ($\hat{a}=1.758$, $0.0786\,N^2$) and Tuned Tree-Raid ($\hat{a}=1.744$, $0.0518\,N^2$; mid-game $30$--$70\%$ deciles scaling at implied $\hat{a} \in [1.70, 1.72]$) converge directly to $O(N^{7/4})$. (The early drop in $\hat{a}$ from $n=64$ to $512$ reflects finite-$n$ clamps on $F_{\mathrm{switch}}$ and $\mu$ relaxing into the asymptotic regime.) Second, \Cref{fig:deciles_runtime}(a) shows why Tree-Raid dominates high fill: Tapsell's $50\%$ cutoff peaks at $231n$ at $n=1024$ (and continuing shortcuts past $50\%$ restores $0.249\,N^2$ at $n=512$), whereas Tuned Tree-Raid harvests multiple apples per epoch across $30$--$70\%$ fill ($4.2\times$--$4.6\times$ fewer steps than Cycle+$50\%$ at $40$--$60\%$). Third, \Cref{fig:deciles_runtime}(b) and \Cref{tab:main} confirm that $O(1)$ per-step overhead yields decisive real wall-clock wins: at $n=1024$ ($1.05\text{M}$ cells), Tuned Tree-Raid ($4{,}437.6 \pm 33.8\,\text{s} \approx 74.0\,\text{min}$, $12.8\text{M}$ steps/s/core in DRAM) beats Fixed Cycle by \textbf{$3.29\times$} ($243.5\,\text{min}$; $4.82\times$ fewer steps) and beats Tapsell Cycle+$50\%$ by \textbf{$1.46\times$} ($108.0\,\text{min}$; $31.5\%$ less wall time, $2.41\times$ fewer steps, $t=30.35$), while even the unoptimized 2-Pass Structural variant ($108.9\,\text{min}$) beats Fixed Cycle by $2.24\times$ and reaches wall-clock parity with Cycle+$50\%$ ($1.01\times$, $t=-0.90$). Across all $160$ Tree-Raid benchmark trials ($15.38 \times 10^6$ raids), both $\Trescue$ triggers and recorded geometric wall-follow/spur aborts were~$0$, with Tuned averaging $12.45$ raids/epoch and $4|U|/N = 6.28\%$ at $n=1024$ (down from $7.84\%$ at $n=512$).
 
 % ==============================================================================
 \section{Open Problems and Acknowledgments}
 \label{sec:conclusion}
 
-We have established $\Omega(N^{3/2}) \le M^*(N) \le O(N^{7/4})$ for guaranteed-win online Snake in both moves and CPU time, alongside conditional $\Omega(N^{5/3})$ bounds and $O(N^{7/4})$ architectural barriers. Two clean open questions remain:
+We have established $\Omega(N^{3/2}) \le M^*(N) \le O(N^{7/4})$ for guaranteed-win online Snake in both steps and CPU time, alongside conditional $\Omega(N^{5/3})$ bounds and $O(N^{7/4})$ architectural barriers. Two clean open questions remain:
 \begin{enumerate}[leftmargin=1.5em,itemsep=1.5pt]
   \item \textbf{Closing $[5/3, 7/4]$:} Does a guaranteed-win online strategy achieve $o(N^{7/4})$? By \Cref{sec:barriers}, any such design must move beyond global-wrap spanning-tree complements and chordal $2\times 2$ tip-to-tip trees toward a routing invariant tolerating controlled pockets or cell-level parity repair.
   \item \textbf{Unconditional super-$N^{3/2}$ lower bound:} Proving \Cref{conj:dichotomy} ($\mathcal{L}(\delta)$) for any $\delta > 0$ yields an unconditional $\Omega(N^{3/2 + \delta/(2+2\delta)})$ lower bound for all guaranteed-win strategies.
 \end{enumerate}
 
 \paragraph{Acknowledgments and AI disclosure.}
-In accordance with arXiv's policy on generative AI tools, the author acknowledges substantial research assistance from Google Gemini throughout this project---including algorithm exploration, proof development, C++20 implementation, standalone Lean~4 formalization, and manuscript drafting---as well as independent adversarial correctness and exposition review using Google Gemini and Anthropic Claude. The author directed the research, verified all mathematical claims, Lean~4 proofs, and experimental code, and assumes full responsibility for the entire manuscript.
+In accordance with arXiv's policy on generative AI tools, the author acknowledges substantial research assistance from Google Gemini throughout this project---including algorithm exploration, proof development, C++20 implementation, Lean~4 formalization, and manuscript drafting---as well as independent adversarial correctness and exposition review using Google Gemini and Anthropic Claude. The author directed the research, verified all mathematical claims, Lean~4 proofs, and experimental code, and assumes full responsibility for the entire manuscript.
 
 {\small
 \bibliographystyle{plain}
@@ -473,7 +475,7 @@ Along each straight rib bank, let $h_j(i)$ be the height of $U_j$ on rib $i$ out
 \label{app:barriers}
 
 \begin{proof}[Proof of \Cref{prop:k33}]
-\emph{(1) Multi-arena highways:} Removing $U$ leaves one cycle traversing every block of $\Tmaster \setminus U$, so unless $\Omega(N)$ free rib cells are excluded, typical inter-arena arcs sweep $\Omega(N)$ cells. Opening one bridge edge from a holding coil $T_H$ into a highway tree $\Gamma_{\mathrm{grid}}$ visits each edge of $\Gamma_{\mathrm{grid}}$ twice before re-entering $C(T_H)$ for $\Theta(N)$ moves. For $3$ passes $\Pi_1,\Pi_2,\Pi_3$ each retaining a $4$-neighbor in $3$ pocket-free residual sub-arenas $\Omega'_1,\Omega'_2,\Omega'_3$, contracting the $6$ disjoint connected subgraphs yields a $K_{3,3}$ minor in $\Gcells$, contradicting planarity~\cite{kuratowski1930courbes,wagner1937eigenschaft}. A static $K$-lane corridor of length $\Omega(\sqrt{N})$ forfeits $\Omega(K\sqrt{N})$ cells, aborting over $K$ uniform apples with probability $1 - e^{-\Omega(K^2/\sqrt{N})}$.
+\emph{(1) Multi-arena highways:} Removing $U$ leaves one cycle traversing every block of $\Tmaster \setminus U$, so unless $\Omega(N)$ free rib cells are excluded, typical inter-arena arcs sweep $\Omega(N)$ cells. Opening one bridge edge from a holding coil $T_H$ into a highway tree $\Gamma_{\mathrm{grid}}$ visits each edge of $\Gamma_{\mathrm{grid}}$ twice before re-entering $C(T_H)$ for $\Theta(N)$ steps. For $3$ passes $\Pi_1,\Pi_2,\Pi_3$ each retaining a $4$-neighbor in $3$ pocket-free residual sub-arenas $\Omega'_1,\Omega'_2,\Omega'_3$, contracting the $6$ disjoint connected subgraphs yields a $K_{3,3}$ minor in $\Gcells$, contradicting planarity~\cite{kuratowski1930courbes,wagner1937eigenschaft}. A static $K$-lane corridor of length $\Omega(\sqrt{N})$ forfeits $\Omega(K\sqrt{N})$ cells, aborting over $K$ uniform apples with probability $1 - e^{-\Omega(K^2/\sqrt{N})}$.
 
 \emph{(2) Valley-bridging:} Placing $k \ll m$ uniform spikes on a bank of $m$ ribs gives $\approx \mathrm{Exp}(k/m)$ gaps; a gap exceeds $m/(4k)$ with probability $\approx e^{-1/4}$ and both bounding spikes exceed height $D/5 = \Theta(m)$ independently with probability $(4/5)^2$, so $\Omega(k)$ valleys exceed both simultaneously with probability $1 - e^{-\Omega(k)}$. Hence $W \le m/(4k)$ leaves $\Omega(k)$ deep valleys unbridged (total volume $\Omega(k^2\sqrt{N})$), whereas $W > m/(4k)$ roofs over $\Omega(k)$ valleys of area $\Theta(m^2/k)$, sealing $\Omega(N)$ pocket cells.
 
@@ -484,23 +486,23 @@ Along each straight rib bank, let $h_j(i)$ be the height of $U_j$ on rib $i$ out
 \label{app:lower}
 
 \begin{proof}[Proof of \Cref{thm:lb53}]
-Analyze $\ell \in [\frac{1}{2}N, \frac{3}{4}N]$ epoch by epoch. Fix an epoch starting at $t_0$ ($\mathcal{H}_0$) with raid apples $A_{\mathrm{raid}}$ ($\le T := \lfloor 10^{-7}N \rfloor$ moves) and flush apples $A_{\mathrm{fl}}$ over an apple-oblivious flush of length $M_{\mathrm{fl}} \ge \frac{1}{4}N$ (stopped upon $\ell > \frac{3}{4}N$).
+Analyze $\ell \in [\frac{1}{2}N, \frac{3}{4}N]$ epoch by epoch. Fix an epoch starting at $t_0$ ($\mathcal{H}_0$) with raid apples $A_{\mathrm{raid}}$ ($\le T := \lfloor 10^{-7}N \rfloor$ steps) and flush apples $A_{\mathrm{fl}}$ over an apple-oblivious flush of length $M_{\mathrm{fl}} \ge \frac{1}{4}N$ (stopped upon $\ell > \frac{3}{4}N$).
 
 \emph{1. Flush apples.} Partition the flush into chunks of $\lfloor N/8 \rfloor$ steps. While $f(t) \ge N/4$, each step onto a cell unvisited since the last spawn hits the apple with probability $\le 1/(f(t) - N/8) \le 8/N$, giving $\E[A_{\mathrm{fl}} \mid \mathcal{H}_0] \le 1 + \frac{8}{N}\E[M_{\mathrm{fl}} \mid \mathcal{H}_0]$.
 
-\emph{2. Raid apples.} Set $K_1 := 3200\lceil N^{1/3} \rceil$, $K_0 := 2K_1$, and $s := \lfloor \frac{1}{40}\sqrt{N/K_0} \rfloor$ ($s^2 \le \frac{N}{1600 K_0}$, $s \ge \frac{1}{45}\sqrt{N/K_0}$ for $N \ge 10^{13}$). Each quadrant $\mathcal{I}_q$ starts with $\ge \frac{1}{40}N$ cells and retains $> \frac{1}{41}N$ after $\le T$ moves. By \Cref{lem:shells}, mixed squares touching $\partial_{\Omega_0} U_0$ cover $\le 9|\partial_{\Omega_0} U_0|s < 3\times 10^{-6}N$ cells, and the same concentric-shell argument on $5Q$ discards $\le 25|\partial_{\Omega_0} U_0|/s$ squares whose $3Q$ touches $U_0$ ($< 10^{-5}N$ cells). On all remaining squares $3Q \subseteq \Omega_0$, so every ring $S_r \subset 3Q$ of a divider-crossing square hits $\mathcal{D}_0$, discarding $\le 9|\mathcal{D}_0|/s$ squares ($< 3\times 10^{-6}N$ cells). Every remaining \emph{pure} square $Q$ lies wholly in one quadrant $\mathcal{I}_q$.
+\emph{2. Raid apples.} Set $K_1 := 3200\lceil N^{1/3} \rceil$, $K_0 := 2K_1$, and $s := \lfloor \frac{1}{40}\sqrt{N/K_0} \rfloor$ ($s^2 \le \frac{N}{1600 K_0}$, $s \ge \frac{1}{45}\sqrt{N/K_0}$ for $N \ge 10^{13}$). Each quadrant $\mathcal{I}_q$ starts with $\ge \frac{1}{40}N$ cells and retains $> \frac{1}{41}N$ after $\le T$ steps. By \Cref{lem:shells}, mixed squares touching $\partial_{\Omega_0} U_0$ cover $\le 9|\partial_{\Omega_0} U_0|s < 3\times 10^{-6}N$ cells, and the same concentric-shell argument on $5Q$ discards $\le 25|\partial_{\Omega_0} U_0|/s$ squares whose $3Q$ touches $U_0$ ($< 10^{-5}N$ cells). On all remaining squares $3Q \subseteq \Omega_0$, so every ring $S_r \subset 3Q$ of a divider-crossing square hits $\mathcal{D}_0$, discarding $\le 9|\mathcal{D}_0|/s$ squares ($< 3\times 10^{-6}N$ cells). Every remaining \emph{pure} square $Q$ lies wholly in one quadrant $\mathcal{I}_q$.
 
-Two squares $Q_{a,b}, Q_{a',b'}$ with $\max(|a-a'|, |b-b'|) \ge 4$ satisfy $d_1(3Q_{a,b}, 3Q_{a',b'}) \ge s+1$. For $j \le K_1$, the $7\times 7$ neighborhoods of prior hit squares cover $\le \frac{49}{2}K_0 s^2 < \frac{1}{65}N$ cells, leaving $> \frac{1}{800}N$ free cells per quadrant in pure well-separated squares (hit probability $\ge \frac{1}{400}$, mean $\ge 8N^{1/3}$ over $K_1$ raids). By Chernoff, with probability $\ge 1 - 4e^{-N^{1/3}}$, every quadrant acquires $\ge 4N^{1/3}$ well-separated hit squares. Across $\le T$ moves, at most $T/s^2 < 1.3 N^{1/3} < 2N^{1/3}$ squares can be buried, leaving $\ge m_0 = 2N^{1/3}$ active boundary squares per quadrant. On each raid $k \in \{K_1+1, \dots, K_0\}$, $a_k$ lands in the opposite quadrant with probability $\ge \frac{2}{41}$, forcing $\gamma_k$ to traverse an entire intermediate quadrant and visit all $m_0$ active squares:
+Two squares $Q_{a,b}, Q_{a',b'}$ with $\max(|a-a'|, |b-b'|) \ge 4$ satisfy $d_1(3Q_{a,b}, 3Q_{a',b'}) \ge s+1$. For $j \le K_1$, the $7\times 7$ neighborhoods of prior hit squares cover $\le \frac{49}{2}K_0 s^2 < \frac{1}{65}N$ cells, leaving $> \frac{1}{800}N$ free cells per quadrant in pure well-separated squares (hit probability $\ge \frac{1}{400}$, mean $\ge 8N^{1/3}$ over $K_1$ raids). By Chernoff, with probability $\ge 1 - 4e^{-N^{1/3}}$, every quadrant acquires $\ge 4N^{1/3}$ well-separated hit squares. Across $\le T$ steps, at most $T/s^2 < 1.3 N^{1/3} < 2N^{1/3}$ squares can be buried, leaving $\ge m_0 = 2N^{1/3}$ active boundary squares per quadrant. On each raid $k \in \{K_1+1, \dots, K_0\}$, $a_k$ lands in the opposite quadrant with probability $\ge \frac{2}{41}$, forcing $\gamma_k$ to traverse an entire intermediate quadrant and visit all $m_0$ active squares:
 \[
   |\gamma_k| \ge (m_0 - 1)(s + 1) \ge (2N^{1/3} - 1)\cdot \frac{1}{45}\sqrt{\frac{N}{6402 N^{1/3}}} > \frac{1}{2000} N^{2/3}.
 \]
-Over $K_1$ raids, opposite-quadrant hits have mean $\mu_{\mathrm{opp}} > 156 N^{1/3}$; by Chernoff ($\delta = 1 - 100/156$, $\delta^2\mu_{\mathrm{opp}}/2 > 10 N^{1/3}$), with probability $\ge 1 - e^{-10N^{1/3}}$, $\ge 100 N^{1/3}$ raids hit the opposite quadrant, requiring $> \frac{1}{20}N > T$ moves, a contradiction. Hence $\Pr(A_{\mathrm{raid}} \ge K_0 \mid \mathcal{H}_0) \le 5e^{-N^{1/3}}$.
+Over $K_1$ raids, opposite-quadrant hits have mean $\mu_{\mathrm{opp}} > 156 N^{1/3}$; by Chernoff ($\delta = 1 - 100/156$, $\delta^2\mu_{\mathrm{opp}}/2 > 10 N^{1/3}$), with probability $\ge 1 - e^{-10N^{1/3}}$, $\ge 100 N^{1/3}$ raids hit the opposite quadrant, requiring $> \frac{1}{20}N > T$ steps, a contradiction. Hence $\Pr(A_{\mathrm{raid}} \ge K_0 \mid \mathcal{H}_0) \le 5e^{-N^{1/3}}$.
 
 \emph{3. Epoch accounting.} Since $A_{\mathrm{raid}} \le N$, $\E[A_{\mathrm{raid}} \mid \mathcal{H}_0] \le K_0 + 5Ne^{-N^{1/3}} \le 6500 N^{1/3}$. With $M_{\mathrm{ep}} \ge M_{\mathrm{fl}} \ge \frac{1}{4}N$, $\E[A_{\mathrm{ep}} \mid \mathcal{H}_0] \le 6500 N^{1/3} + 1 + \frac{8}{N}\E[M_{\mathrm{fl}} \mid \mathcal{H}_0] \le \frac{30000}{N^{2/3}}\E[M_{\mathrm{ep}} \mid \mathcal{H}_0]$. Summing over $\ge N/4$ apples in $[\frac{1}{2}N, \frac{3}{4}N]$ gives $\E[M_\pi(N)] \ge \frac{N^{2/3}}{30000}\cdot \frac{N}{4} > 10^{-6}\,N^{5/3}$.
 \end{proof}
 
 \begin{proof}[Proof of \Cref{thm:reduction}]
-Partition $\ell \in [\frac{1}{2}N, \frac{5}{8}N]$ ($|F(t)| \ge \frac{3}{8}N$) into windows $W$ of $T := \lfloor N/16 \rfloor$ moves, and set $K_* := \lceil (T / (c_3 \sqrt{N}))^{1/(1+\delta)} \rceil = \Theta(N^{1/(2(1+\delta))})$. For large $N$, we have $K_* \le (N/(8 c_3 \sqrt{N}))^{1/(1+\delta)}$, which lies inside \Cref{conj:dichotomy}'s range, and $T \le c_3 K_*^{1+\delta}\sqrt{N} \le 3T$. Group apples in $W$ into consecutive batches of $K_*$ starting at times $t_0 < t_1 < \dots$: at $t_j$, freeze $B_0^{(j)} := B_{\lfloor N/8 \rfloor}(t_j) \setminus \{p_{t_j}\}$. Throughout $W$ ($\le T$ moves), every cell of $B_0^{(j)}$ stays occupied ($\lfloor N/8 \rfloor + T \le \frac{3}{16}N < \frac{1}{2}N$) and $B_0^{(j)} \cup V(\Gamma_\sigma) \subseteq B_{\lfloor N/4 \rfloor}(\tau_\sigma)$. Applying \Cref{conj:dichotomy} to $F_{k-1} = F(\tau_{k-1})$, batch $j$ fails to finish within $W$ with conditional probability $\ge c_2$ (by \Cref{lem:pocket} if $\sigma < K_*$, or window expiry if $\tau_\sigma \ge T$). By induction on $j$, $\Pr(A_W \ge j K_* \mid \mathcal{H}_{t_0}) \le (1 - c_2)^j$, so $\E[A_W \mid \mathcal{H}_{t_0}] \le K_*/c_2$. Optional stopping across $\frac{1}{8}N$ apples gives $\E[M_\pi(N)] = \Omega(T \cdot N / K_*) = \Omega\bigl(N^{\frac{3}{2} + \frac{\delta}{2(1+\delta)}}\bigr)$.
+Partition $\ell \in [\frac{1}{2}N, \frac{5}{8}N]$ ($|F(t)| \ge \frac{3}{8}N$) into windows $W$ of $T := \lfloor N/16 \rfloor$ steps, and set $K_* := \lceil (T / (c_3 \sqrt{N}))^{1/(1+\delta)} \rceil = \Theta(N^{1/(2(1+\delta))})$. For large $N$, we have $K_* \le (N/(8 c_3 \sqrt{N}))^{1/(1+\delta)}$, which lies inside \Cref{conj:dichotomy}'s range, and $T \le c_3 K_*^{1+\delta}\sqrt{N} \le 3T$. Group apples in $W$ into consecutive batches of $K_*$ starting at times $t_0 < t_1 < \dots$: at $t_j$, freeze $B_0^{(j)} := B_{\lfloor N/8 \rfloor}(t_j) \setminus \{p_{t_j}\}$. Throughout $W$ ($\le T$ steps), every cell of $B_0^{(j)}$ stays occupied ($\lfloor N/8 \rfloor + T \le \frac{3}{16}N < \frac{1}{2}N$) and $B_0^{(j)} \cup V(\Gamma_\sigma) \subseteq B_{\lfloor N/4 \rfloor}(\tau_\sigma)$. Applying \Cref{conj:dichotomy} to $F_{k-1} = F(\tau_{k-1})$, batch $j$ fails to finish within $W$ with conditional probability $\ge c_2$ (by \Cref{lem:pocket} if $\sigma < K_*$, or window expiry if $\tau_\sigma \ge T$). By induction on $j$, $\Pr(A_W \ge j K_* \mid \mathcal{H}_{t_0}) \le (1 - c_2)^j$, so $\E[A_W \mid \mathcal{H}_{t_0}] \le K_*/c_2$. Optional stopping across $\frac{1}{8}N$ apples gives $\E[M_\pi(N)] = \Omega(T \cdot N / K_*) = \Omega\bigl(N^{\frac{3}{2} + \frac{\delta}{2(1+\delta)}}\bigr)$.
 \end{proof}
 
 \section{Full Experimental Tables and Mid-Game Scaling}
@@ -508,8 +510,8 @@ Partition $\ell \in [\frac{1}{2}N, \frac{5}{8}N]$ ($|F(t)| \ge \frac{3}{8}N$) in
 
 \begin{table}[htbp]
 \centering\footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\caption{\textbf{Per-Decile Moves per Apple (units of $n = \sqrt{N}$) for Tuned Tree-Raid.} Quadratic strategies give ratio $2.00\times$ per doubling; $O(N^{7/4})$ predicts $\sqrt{2} \approx 1.414\times$. At $90$--$100\%$, $F_{\mathrm{switch}}/N$ shrinks from $11.8\%$ ($n=256$) to $7.5\%$ ($n=512$), shifting late-game alignment into that decile.}
+\setlength{\tabcolsep}{2.5pt}
+\caption{\textbf{Per-Decile Steps per Apple (units of $n = \sqrt{N}$) for Tuned Tree-Raid.} Quadratic strategies give ratio $2.00\times$ per doubling; $O(N^{7/4})$ predicts $\sqrt{2} \approx 1.414\times$. At $90$--$100\%$, $F_{\mathrm{switch}}/N$ shrinks from $7.5\%$ ($n=512$) to $4.7\%$ ($n=1024$), shifting late-game alignment into that decile.}
 \label{tab:deciles}
 \begin{tabular}{@{}rcccccccccc@{}}
 \toprule
@@ -520,40 +522,37 @@ $n$ & 0--10\% & 10--20\% & 20--30\% & \textbf{30--40\%} & \textbf{40--50\%} & \t
 128 & 21.17 & 19.91 & 18.79 & \textbf{19.09} & \textbf{20.47} & \textbf{21.65} & \textbf{22.36} & 19.46 & 9.55 & 3.20 \\
 256 & 28.84 & 27.07 & 25.62 & \textbf{26.17} & \textbf{28.08} & \textbf{30.67} & \textbf{32.90} & 32.44 & 24.94 & 6.40 \\
 512 & 39.21 & 36.94 & 34.70 & \textbf{34.79} & \textbf{37.97} & \textbf{41.26} & \textbf{45.84} & 48.50 & 43.49 & 15.87 \\
+1024 & 53.32 & 49.85 & 46.18 & \textbf{46.66} & \textbf{49.91} & \textbf{54.78} & \textbf{61.95} & 68.26 & 68.25 & 31.47 \\
 \midrule
-Ratio $256{\to}512$ & 1.36$\times$ & 1.36$\times$ & 1.35$\times$ & \textbf{1.33$\times$} & \textbf{1.35$\times$} & \textbf{1.35$\times$} & \textbf{1.39$\times$} & 1.50$\times$ & 1.74$\times$ & 2.48$\times$ \\
-Implied $\hat{a}$ & 1.72 & 1.72 & 1.72 & \textbf{1.71} & \textbf{1.72} & \textbf{1.71} & \textbf{1.74} & 1.79 & 1.90 & 2.15 \\
+Ratio $512{\to}1024$ & 1.36$\times$ & 1.35$\times$ & 1.33$\times$ & \textbf{1.34$\times$} & \textbf{1.31$\times$} & \textbf{1.33$\times$} & \textbf{1.35$\times$} & 1.41$\times$ & 1.57$\times$ & 1.98$\times$ \\
+Implied $\hat{a}$ & 1.72 & 1.72 & 1.71 & \textbf{1.71} & \textbf{1.70} & \textbf{1.70} & \textbf{1.72} & 1.75 & 1.82 & 1.99 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.58\textwidth]{figures/fig_midgame_scaling.pdf}
-\caption{\textbf{Mid-Game ($40$--$60\%$ Fill) Scaling Across Doublings of $n$.} Quadratic baselines double per doubling (slope~$+1.0$); Tuned Tree-Raid's doubling ratio drops monotonically ($1.54\times \to 1.46\times \to 1.39\times \to 1.35\times$) toward slope~$+0.50$ ($\sqrt{2} \approx 1.41\times$).}
-\label{fig:midgame}
-\end{figure}
-
 \begin{table}[htbp]
 \centering\footnotesize
-\setlength{\tabcolsep}{3.4pt}
-\caption{\textbf{Complete Multi-Size Benchmark Results (Intel Xeon Gold 6154, Socket~0 cores $0$--$7$, $100\%$ win rate).} Fixed Cycle at $n=32$ ($0.045\,\text{s}$) reflects one-time OpenMP pool initialization; DHCR-style $n=32$ exponent is computed from $n=16$ ($14.1\text{k} \pm 0.11\text{k}$ moves, $0.2158\,N^2$, $0.003\,\text{s/g}$).}
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Complete Multi-Size Benchmark Results (Intel Xeon Gold 6154, NUMA-pinned $8$ threads, $100\%$ win rate).} Fixed Cycle at $n=32$ ($0.045\,\text{s}$) reflects one-time OpenMP pool initialization; DHCR-style $n=32$ exponent is computed from $n=16$ ($14.1\text{k} \pm 0.11\text{k}$ steps, $0.2158\,N^2$, $0.003\,\text{s/g}$).}
 \label{tab:full}
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Strategy & $n$ & $N$ & Trials & Mean Moves $\pm$ SE & $M/N^2$ & $\hat{a}$ & Wall (s/g) \\
+Strategy & $n$ & $N$ & Trials & Mean Steps $\pm$ SE & $M/N^2$ & $\hat{a}$ & Wall (s/g) \\
 \midrule
 Fixed Cycle & 32 & 1,024 & 16 & $264.0\text{k} \pm 1.44\text{k}$ & 0.2518 & --- & 0.045 \\
  & 64 & 4,096 & 16 & $4.19\text{M} \pm 14.9\text{k}$ & 0.2496 & 1.994 & 0.023 \\
  & 128 & 16,384 & 16 & $67.12\text{M} \pm 104.9\text{k}$ & 0.2500 & 2.001 & 0.315 \\
  & 256 & 65,536 & 16 & $1.074\text{B} \pm 0.67\text{M}$ & 0.2500 & 2.000 & 6.41 \\
  & 512 & 262,144 & 8 & $17.192\text{B} \pm 8.11\text{M}$ & 0.2502 & 2.001 & $293.8 \pm 3.4$ \\
+ & 1024 & 1,048,576 & 8 & $274.870\text{B} \pm 53.11\text{M}$ & 0.2500 & 2.000 & $14{,}610.9 \pm 132.9$ \\
 \midrule
 Tapsell Cycle + $50\%$ & 32 & 1,024 & 16 & $133.2\text{k} \pm 0.73\text{k}$ & 0.1270 & --- & 0.004 \\
  & 64 & 4,096 & 16 & $2.10\text{M} \pm 7.4\text{k}$ & 0.1251 & 1.989 & 0.024 \\
  & 128 & 16,384 & 16 & $33.54\text{M} \pm 42.7\text{k}$ & 0.1249 & 1.999 & 0.293 \\
  & 256 & 65,536 & 16 & $535.90\text{M} \pm 414.5\text{k}$ & 0.1248 & 1.999 & 5.68 \\
  & 512 & 262,144 & 8 & $8.583\text{B} \pm 5.30\text{M}$ & 0.1249 & 2.001 & $133.2 \pm 7.0$ \\
+ & 1024 & 1,048,576 & 8 & $137.373\text{B} \pm 25.51\text{M}$ & 0.1249 & 2.000 & $6{,}479.0 \pm 58.2$ \\
 \midrule
 Unbounded Shortcuts ($100\%$) & 32 & 1,024 & 16 & $250.2\text{k} \pm 1.27\text{k}$ & 0.2386 & --- & 0.009 \\
  & 64 & 4,096 & 16 & $4.11\text{M} \pm 13.8\text{k}$ & 0.2448 & 2.018 & 0.054 \\
@@ -570,15 +569,24 @@ DHCR-style Repair (our impl.) & 32 & 1,024 & 16 & $214.8\text{k} \pm 1.13\text{k
  & 64 & 4,096 & 16 & $3.76\text{M} \pm 14.2\text{k}$ & 0.2241 & \textbf{1.879} & 0.047 \\
  & 128 & 16,384 & 16 & $50.61\text{M} \pm 75.3\text{k}$ & 0.1885 & \textbf{1.875} & 0.641 \\
  & 256 & 65,536 & 16 & $639.43\text{M} \pm 666.8\text{k}$ & 0.1489 & \textbf{1.830} & 9.77 \\
- & 512 & 262,144 & 8 & $7.560\text{B} \pm 11.41\text{M}$ & \textbf{0.1100} & \textbf{1.782} & $189.8 \pm 2.2$ \\
+ & 512 & 262,144 & 8 & $7.560\text{B} \pm 11.41\text{M}$ & 0.1100 & \textbf{1.782} & $189.8 \pm 2.2$ \\
+ & 1024 & 1,048,576 & 8 & $86.436\text{B} \pm 66.62\text{M}$ & \textbf{0.0786} & \textbf{1.758} & $6{,}532.9 \pm 15.7$ \\
 \midrule
 \textbf{Tree-Raid (Tuned)} & 32 & 1,024 & 16 & $240.2\text{k} \pm 2.15\text{k}$ & 0.2291 & --- & 0.007 \\
  & 64 & 4,096 & 16 & $2.92\text{M} \pm 10.0\text{k}$ & 0.1742 & \textbf{1.803} & 0.040 \\
  & 128 & 16,384 & 16 & $36.84\text{M} \pm 88.3\text{k}$ & 0.1372 & \textbf{1.828} & 0.478 \\
  & 256 & 65,536 & 16 & $441.48\text{M} \pm 845.0\text{k}$ & 0.1028 & \textbf{1.792} & 6.87 \\
- & 512 & 262,144 & 8 & $5.081\text{B} \pm 6.51\text{M}$ & \textbf{0.0739} & \textbf{1.762} & $\mathbf{130.4 \pm 1.5}$ \\
+ & 512 & 262,144 & 8 & $5.081\text{B} \pm 6.51\text{M}$ & 0.0739 & \textbf{1.762} & $130.4 \pm 1.5$ \\
+ & 1024 & 1,048,576 & 8 & $56.974\text{B} \pm 60.46\text{M}$ & \textbf{0.0518} & \textbf{1.744} & $\mathbf{4{,}437.6 \pm 33.8}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig_midgame_scaling.pdf}
+\caption{\textbf{Mid-Game ($40$--$60\%$ Fill) Scaling Across Five Doublings of $n$.} Quadratic baselines double per doubling (slope~$+1.0$); Tuned Tree-Raid's doubling ratio drops monotonically ($1.54\times \to 1.46\times \to 1.39\times \to 1.35\times \to 1.32\times$) toward slope~$+0.50$ ($\sqrt{2} \approx 1.41\times$).}
+\label{fig:midgame}
+\end{figure}
 
 \end{document}
