@@ -1,6 +1,6 @@
 # Breaking the Quadratic Barrier in Online Snake
 
-**Authors:** Milan Leonard and Gemini
+**Author:** Milan Leonard *(with AI research assistance from Google Gemini; see Acknowledgments)*
 
 Companion code, benchmarks, LaTeX manuscript, and Lean 4 combinatorial safety kernel for:
 > *Breaking the Quadratic Barrier in Online Snake: An $O(N^{7/4})$ Guaranteed-Win Algorithm, Structural Barriers, and Lower Bounds*
@@ -17,7 +17,7 @@ Standard guaranteed-win online Snake strategies on an even $n \times n$ grid ($N
    - `tree_raid_proved` — **Tree-Raid (2-Pass Structural)**: instantiates every structural mechanism of **Theorem 3.5** (warm-up, dynamic $K(\ell_0, f_0)$, $0.90\,\ell_0$ epoch length cap, $2$-pass flush, and $O(1)$ deterministic $T_{\mathrm{rescue}}$ guard) with practical finite-$n$ constants ($0.1100\,N^2$, $\hat{a} = 1.782$ at $n = 512$)
    - `tree_raid_tuned` — **Tree-Raid (Tuned)**: practical $1$-pass variant retaining valley-hanging tree raids, launch-block locking, and the $O(1)$ $T_{\mathrm{rescue}}$ guard ($0.0739\,N^2$, $\hat{a} = 1.762$ at $n = 512$; $130.4 \pm 1.5\,\text{s/game}$ on Xeon Gold 6154, beating Fixed Cycle by $2.25\times$, Unbounded Shortcuts by $2.21\times$, our DHCR-style implementation by $5.68\times$ at $n = 256$, and reaching wall-clock parity/crossover with Tapsell Cycle+$50\%$ at $n = 512$)
 2. **Standalone Lean 4 Combinatorial Safety Kernel (`lean/`):** Zero-Mathlib, zero-`sorry`, zero-custom-axiom Lean 4 (`v4.16.0`) formalization (`5,133` lines across four modules) verifying complement connectivity, inductive $4k$-step tree cycles, raid-detour splicing, the concrete fixed master layout (`GridMaster`), cyclic-order monotonicity / mixed-schedule flush evacuation, and the end-to-end composed $T_{\mathrm{rescue}}$ + Manhattan-1 core-bridge graft theorem (`pass1_rescue_and_core_graft`).
-3. **Manuscript & Reproducible Vector Figures (`paper/`, `scripts/`):** Complete arXiv-format LaTeX manuscript ([`paper/main.tex`](paper/main.tex) $\to$ [`paper/main.pdf`](paper/main.pdf)), TikZ architectural, barrier, and lower-bound diagrams, and reproducible vector PDF charts generated directly from [`results/benchmarks.csv`](results/benchmarks.csv).
+3. **Manuscript & Reproducible Vector Figures (`paper/`, `scripts/`):** Compact arXiv-format LaTeX manuscript ([`paper/main.tex`](paper/main.tex) $\to$ [`paper/main.pdf`](paper/main.pdf)), TikZ architectural, barrier, and lower-bound diagrams, and reproducible vector PDF charts generated directly from [`results/benchmarks.csv`](results/benchmarks.csv).
 
 ## Repository Layout
 
@@ -42,7 +42,7 @@ Standard guaranteed-win online Snake strategies on an even $n \times n$ grid ($N
 ├── results/
 │   └── benchmarks.csv        # Published NUMA-pinned Xeon Gold 6154 benchmark dataset
 ├── paper/
-│   ├── main.tex              # LaTeX manuscript
+│   ├── main.tex              # LaTeX manuscript (concise main paper + appendices)
 │   ├── main.pdf              # Compiled PDF
 │   ├── references.bib        # BibTeX bibliography
 │   └── figures/              # TikZ diagrams (.tex) + vector PDF charts (.pdf)
@@ -69,3 +69,7 @@ make pdf
 # 4. Verify the Lean 4 combinatorial safety kernel (requires Lean 4 v4.16.0 via elan)
 make lean
 ```
+
+## Acknowledgments and AI Disclosure
+
+Consistent with arXiv policy on generative AI tools, this project benefited from substantial research assistance from Google Gemini (algorithm exploration, proof development, C++20 implementation, Lean 4 formalization, and manuscript drafting), as well as adversarial correctness and exposition review with Google Gemini and Anthropic Claude. The author directed the work, verified all proofs and code, and assumes full responsibility for the repository and paper.
