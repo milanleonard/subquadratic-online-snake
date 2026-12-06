@@ -1,0 +1,20 @@
+{
+  "title": "Breaking the Quadratic Barrier in Online Snake: An O(N^(7/4)) Guaranteed-Win Algorithm, Structural Barriers, and Lower Bounds (Paper, C++20 Benchmarks, and Lean 4 Formalization)",
+  "upload_type": "software",
+  "description": "<p>Paper, exact-rules C++20 benchmark and test suite (up to <em>n</em> = 1024, 1.05M cells), and 6,548-line Lean 4 / Mathlib4 formalization accompanying <em>Breaking the Quadratic Barrier in Online Snake: An O(N<sup>7/4</sup>) Guaranteed-Win Algorithm, Structural Barriers, and Lower Bounds</em>.</p>",
+  "creators": [
+    {
+      "name": "Leonard, Milan"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "Online Snake",
+    "Hamiltonian cycle",
+    "Spanning trees",
+    "Grid graphs",
+    "Subquadratic algorithms",
+    "Lean 4",
+    "Combinatorics"
+  ]
+}
